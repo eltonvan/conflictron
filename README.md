@@ -7,6 +7,15 @@ Turns one day of open GDELT conflict events into continuous music, and puts ever
 2. Optional, only for the audio renderer: `python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt` (also needs `ffmpeg` for mp3).
 3. Run tasks with Terminal > Run Task... (list below). Nothing needs installing for the rack itself.
 
+## The look: a rack of devices
+The page is laid out like a hardware rack in a DAW. Header: power, play/pause, tempo, data clock, Rack/Play tabs (Play is greyed out until the Play Rack exists), presets. Left: the sequencer column (about 22% wide, minimum 280 px; the arrow collapses it to a 48 px strip, and the expand button, a click on its timeline or the **S** key opens it full width; **Esc** or **S** closes it; below 1100 px wide it starts collapsed). Right: the rack between two rails, scrolling vertically: VIDEO SCREEN and DATA MONITOR (map, event log, feed bars) on top, then INPUT (DATA IN, MODULATION), VOICES (drone ... severity) and OUTPUT (effects).
+- **Knobs:** drag up/down (hold Shift for fine), mouse wheel, double click to reset, or focus with Tab and use the arrow keys (Shift = bigger steps, PageUp/PageDown, Home/End, Delete = reset). The value shows on hover or focus. The white dot on the ring is the live, modulated value.
+- **mod button under a knob:** opens the feed (density, darkness, ...) and amount (-100..100) for that knob. This is the same modulation matrix as before.
+- **Level faders** have a level meter with peak hold. The round LED in a device's title bar mutes it, **S** solos it.
+- **Video screen:** OFF, TEST (pattern) or SCOPE (master oscilloscope); MAP, VIDEO and CAMERA are "later". Developers: `screenDev.setSource(name, renderer)` with `renderer(ctx2d, {time, events, H, scale, feeds})`, and `screenDev.captureStream()` for a later recorder. It renders at 30 fps and stops while collapsed or when the tab is hidden.
+- The sequencer column is a visual shell for now (lanes CH1, CH2, MASTER, CONTROL, transport, ruler and playhead over the data window). It becomes live with the Play Rack stage. There is no patch-cable view: modulation is set per knob.
+Screenshots: `docs/screens/`.
+
 ## Folder layout
 | Path | What |
 |---|---|
@@ -25,7 +34,7 @@ Turns one day of open GDELT conflict events into continuous music, and puts ever
 Task **Rack: serve on http://localhost:8000**, then open that address in Chrome. Opening `index.html` as a file will not work: the page fetches `data.json`, which needs a server.
 Press POWER ON (browsers need a click before audio). Then:
 - **DATA IN:** `speed` replays the day (30x default; 1x is real time), window start/length pick the part of the day, kind chips switch event types, US is muted by default.
-- Every knob has a row under it: pick a data feed (density, darkness, latitude, attention, rate, casualties, 2 LFOs) and an amount to move that knob with the data. The orange tick is the live value.
+- Every knob has a small `mod` button: pick a data feed (density, darkness, latitude, attention, rate, casualties, 2 LFOs) and an amount to move that knob with the data. The white dot is the live value.
 - Devices: DRONE, PULSE (bass drum), SHAKER, STRINGS (armies, groups), WEAPONS, OCCUPATION/BLOCKADE, SEVERITY (brass), WOODWIND (casualties), EFFECTS. M mutes, S solos.
 - Presets: Default, Dread, March, Ambient, Only drone, Fast replay. `save A` / `load A` keep a setup in the browser.
 
