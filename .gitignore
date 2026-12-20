@@ -8,3 +8,4 @@ out/
 __pycache__/
 rack/data.json
 takes/
+node_modules/

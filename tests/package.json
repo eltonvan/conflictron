@@ -1,0 +1,7 @@
+{
+  "name": "conflict-rack-tests",
+  "private": true,
+  "description": "Headless Chrome tests for the Play Rack. Run: npm install && npm test",
+  "scripts": { "test": "node play_rack.test.js" },
+  "dependencies": { "playwright-core": "^1.50.0" }
+}
