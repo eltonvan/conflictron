@@ -21,4 +21,4 @@ h1 small{display:none;color:#8d95a1;letter-spacing:.04em;text-transform:none;fon
 .pre{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
 .pre span{color:#8d95a1;font-size:10px;letter-spacing:.2em;margin-right:4px}
 .pre button{padding:2px 9px;font-size:11px}
-
+.midipill{display:inline-flex;align-items:center;gap:6px;font:600 10px ui-monospace,monospace;letter-spacing:.12em;color:var(--txt2);padding:3px 8px;border:1px solid #000;border-radius:10px;background:#0006}

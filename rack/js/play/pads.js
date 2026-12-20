@@ -70,7 +70,7 @@ export function buildInstruments(){
   const whites=keys.filter(k=>k.className==='w');whites.forEach(k=>kb.appendChild(k));
   keys.filter(k=>k.className==='b').forEach(k=>{const m=+k.dataset.m,wi=whites.findIndex(w=>+w.dataset.m===m-1);k.style.left=((wi+1)/whites.length*100)+'%';kb.appendChild(k)});
   KEYS.el=keys;keys.forEach(b=>{b.onpointerdown=e=>{e.preventDefault();keyHit(48+(+b.dataset.m),E('keys.vel'))}});
-  const row=document.createElement('div');row.className='pr-row';row.innerHTML='<button id="pr-midi" type="button">ENABLE MIDI</button><select id="pr-midisel" aria-label="MIDI input device" hidden></select><span id="pr-midistat" class="pr-stat">Optional: play it from a hardware MIDI keyboard (note-on only; voices decay on their own).</span>';
+  const row=document.createElement('div');row.className='pr-row';row.innerHTML='<i id="pr-midiled" class="midiled" title="MIDI signal: grey = no device, amber = device connected, green flash = a message arrived" aria-hidden="true"></i><button id="pr-midi" type="button">ENABLE MIDI</button><select id="pr-midisel" aria-label="MIDI input device" hidden></select><span class="pr-vel" title="velocity of the last note" aria-hidden="true"><i id="pr-midivel"></i></span><span id="pr-midistat" class="pr-stat" role="status">Optional: play it from a hardware MIDI keyboard (note-on only; voices decay on their own).</span>';
   kd.querySelector('.dh').after(row,kb);$('#pr-midi').onclick=enableMidi;
 }
 
@@ -85,9 +85,15 @@ export function setN2(key,v){const u=ui[key];u.rng.value=Math.round(toN(PD[key],
 
 /* one incoming MIDI message. Chrome only lets audio start after a click on the page, so a note that arrives
    before POWER ON starts the engine by itself when the page has had a click before, and otherwise says so on the status line. */
-export let powering=false;
+export let powering=false,ledT=0;
+function midiFlash(d){
+  const leds=[$('#pr-midiled'),$('#hd-midiled')].filter(Boolean);if(!leds.length)return;const s=d[0];if(s===0xF8||s===0xFE)return;        // clock and active sensing are not played signal
+  leds.forEach(l=>l.classList.add('hit'));clearTimeout(ledT);ledT=setTimeout(()=>leds.forEach(l=>l.classList.remove('hit')),140);
+  if((s&0xF0)===0x90&&d[2]>0){const v=$('#pr-midivel');if(v){v.style.transition='none';v.style.width=(d[2]/127*100)+'%';void v.offsetWidth;v.style.transition='width .9s ease-out';v.style.width='0%'}}
+}
+function midiLed(n){[$('#pr-midiled'),$('#hd-midiled')].forEach(l=>{if(l)l.dataset.state=n?'ready':'off'})}
 export function midiIn(d,name,st){
-  const [s,n,v]=d;if((s&0xF0)!==0x90||v<=0)return;
+  midiFlash(d);const [s,n,v]=d;if((s&0xF0)!==0x90||v<=0)return;
   const lbl=`${name}: ${noteName(n)} vel ${v}`;
   if(state.ctx&&state.ctx.state==='running'&&A.built){st.textContent=lbl;st.className='pr-stat';keyHit(n,v/127,true);return}
   if(navigator.userActivation&&navigator.userActivation.hasBeenActive){
@@ -107,7 +113,7 @@ export async function enableMidi(){
   const st=$('#pr-midistat');
   if(!navigator.requestMIDIAccess){st.textContent='This browser has no Web MIDI (use Chrome or Edge).';st.className='pr-warn';return}
   try{state.midiAcc=await navigator.requestMIDIAccess();const sel=$('#pr-midisel');
-    const fill=()=>{const ins=[...state.midiAcc.inputs.values()];const keep=sel.value||ins.find(i=>i.name===lsGet(LSMIDI))?.id||'';sel.innerHTML='<option value="">all MIDI inputs</option>'+ins.map(i=>`<option value="${esc(i.id)}">${esc(i.name)}</option>`).join('');sel.value=ins.some(i=>i.id===keep)?keep:'';sel.hidden=!ins.length;
+    const fill=()=>{const ins=[...state.midiAcc.inputs.values()];const keep=sel.value||ins.find(i=>i.name===lsGet(LSMIDI))?.id||'';sel.innerHTML='<option value="">all MIDI inputs</option>'+ins.map(i=>`<option value="${esc(i.id)}">${esc(i.name)}</option>`).join('');sel.value=ins.some(i=>i.id===keep)?keep:'';sel.hidden=!ins.length;midiLed(ins.length);
       st.textContent=ins.length?ins.map(i=>i.name).join(', ')+' connected. Play your keyboard.':'No MIDI input found: plug the keyboard in (it appears here by itself).';st.className='pr-stat';ins.forEach(i=>{i.onmidimessage=e=>{if(sel.value&&sel.value!==i.id)return;midiIn(e.data,i.name,st)}})};
     state.midiAcc.onstatechange=fill;fill();
     sel.onchange=()=>{const i=state.midiAcc.inputs.get(sel.value);lsSet(LSMIDI,i?i.name:'')};
