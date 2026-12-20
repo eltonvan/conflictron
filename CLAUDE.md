@@ -11,12 +11,13 @@ Art/awareness project by Eitan (Berlin): open GDELT conflict-event data turned i
 ## Code facts
 - GDELT 1.0 daily layout is 58 columns, 0-indexed: EventCode 26, EventRootCode 28, AvgTone 34, ActionGeo type/name/country/lat/long 49-54, SOURCEURL 57. The 2.0 15-minute layout has 61 columns and different indexes. `filter_gdelt.py` holds the 58-column map (`COLS`, `IX`) used by the other scripts.
 - `rack/index.html` is one self-contained page (plain script, no build). Parameters are declared once in `dev(...)` calls; the UI, modulation and presets are generated from that registry. Event layout in `data.json` (`core`): `[tmin, lat, lon, kind, articles, sources, tone, tier, hasActor1, hasActor2, actor1Lat, actor2Lat, geoType, placeIdx, isUS, class1, class2, killed, wounded]`. Do not reorder without changing `pack_data.py` and the page together.
+- Casualty counts (`killed`, `wounded`) follow the v3 rules in docs/SOUND_MAPPING.md; `killed` above 500 plays a brass swell, not woodwind notes.
 - Kinds: 0 force, 1 blockade, 2 occupation, 3 small arms, 4 artillery, 5 air, 6 ceasefire violation, 7 mass violence, 8 assault. String classes: 0 double bass (MIL), 1 cello (state/GOV), 2 viola (rebels, militants), 3 violin (civilians, others), -1 none.
 - The rack must be served over http (fetches data.json). Test headlessly with Playwright + Chrome if needed; audio levels can be read from the page's per-device analysers (`devs[id].an`).
 - Environment quirks: the shell for Claude sessions may be blocked from data.gdeltproject.org and api.adsb.lol; data pulls belong on the user's machine or homelab.
 
 ## Open work
-- Run `fetch_gkg_counts.py` for 2026-12-18 and verify its assumed GKG column layout with `--sample`.
+- Casualty counts: 2026-12-18 done (layout verified, v3 rules applied). Still noisy: year-like values (1900-2100, e.g. 2014) pass the rules and make up most events flagged cumulative. Design question for the chat.
 - Live GDELT 2.0 feed (15-minute files) with real times instead of the ID-order proxy.
 - Aircraft (adsb.lol), FIRMS, GPS-interference, outage and displacement layers as new rack devices.
 - Better instrument sounds (samples).

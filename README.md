@@ -33,7 +33,8 @@ Press POWER ON (browsers need a click before audio). Then:
 1. Download a GDELT 1.0 daily events file and unzip it into `data/` as `YYYYMMDD.export.CSV` (the usual address is `http://data.gdeltproject.org/events/YYYYMMDD.export.CSV.zip`; check against how you got your first one).
 2. Optional casualty counts, task **Data: fetch casualty counts (GKG)**, or
    `python3 fetch_gkg_counts.py YYYYMMDD data/YYYYMMDD.export.CSV data/casualties_YYYYMMDD.csv --sample`
-   It downloads about 96 files of GDELT's 15-minute article data (several hundred MB). `--sample` prints the column layout of the first line so you can confirm the layout it assumes (counts in column 7, article URL in column 5, counting from 1). If it differs, tell Claude.
+   It downloads about 120 files of GDELT's 15-minute article data (several hundred MB), keeps the articles behind your events in `data/gkg_YYYYMMDD.jsonl`, and writes one row per KILL/WOUND count entry. To change the theme list without downloading again, add `--from-cache` (and `--themes` to list the themes seen). `--sample` prints the column layout of the first line (checked on 2026-12-20: URL in column 5, V2.1 counts in column 7, counting from 1).
+   The count rules (conflict theme, matching country, max 10,000, one event per article, above 500 = cumulative) are in `docs/SOUND_MAPPING.md`, section v3.
 3. Task **Data: pack day into rack/data.json**, or
    `python3 pack_data.py data/YYYYMMDD.export.CSV data/casualties_YYYYMMDD.csv`
 4. Reload the rack. Without a casualty file the woodwind stays silent unless you set its DEMO slider.
@@ -47,7 +48,7 @@ Press POWER ON (browsers need a click before audio). Then:
 ## Known limits
 - GDELT is media attention, not ground truth. The US is muted because domestic crime dominates it.
 - The daily file has no time of day; the day is laid out by event-ID order (a proxy). The 15-minute 2.0 files would give real times.
-- No casualty numbers in GDELT events; they come from the articles' own counts (often cumulative or estimates).
+- No casualty numbers in GDELT events; they come from the articles' own counts, which are noisy (years, ZIP codes and war-wide totals show up as counts). Counts are sanitised (see v3 rules); the rest can still be wrong.
 - Actor classes (bass/cello/viola/violin) and tiers use simple type codes and keyword lists. They will misclassify some events.
 - The sound is browser synthesis (Web Audio), not samples.
 

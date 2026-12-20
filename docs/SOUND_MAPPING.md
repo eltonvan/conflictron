@@ -91,3 +91,22 @@ low: everything else.
 - Loudness and blur: the same amp and reverb-by-uncertainty rules as every other voice; pan lon/180.
 - Timbre follows pitch: below MIDI 52 bassoon (formant 520 Hz), 52-65 English horn (950 Hz), 66 and up oboe (1500 Hz). A sawtooth through a bandpass plus a triangle through a lowpass. Staccato: 8 ms attack, decay to silence in 35% of the step.
 - DEMO slider: pretends every event has N persons, for tuning without data. Real counts override it. At most about 260 woodwind notes can be pending at once; extra ones are skipped.
+
+---
+## v3 changes: casualty count rules and woodwind level (design decisions from the chat)
+
+**1. Count sanitising** (`fetch_gkg_counts.py`, `pack_data.py`). A GKG count is kept only if
+- the article carries at least one conflict theme: `ARMEDCONFLICT, TERROR, TAX_TERROR_GROUP, MILITARY, REBELLION, UNREST_BELLIGERENT, WB_2433_CONFLICT_AND_VIOLENCE, WB_2462_POLITICAL_VIOLENCE_AND_WAR, WB_2468_CONVENTIONAL_WAR, WB_2467_TERRORISM, WB_2492_COUNTER_TERRORISM, WB_2445_NON_STATE_SECURITY_ACTORS`. Left out on purpose: `KILL`, `WOUND`, `CRISISLEX_*` (every article with a count has them), `SECURITY_SERVICES` (mostly police), `WB_2432_*` and `WB_2470_*` (very broad). Theme tags are noisy: a film review can carry `ARMEDCONFLICT`, so the other two rules do the real work;
+- the count's own location country (FIPS code in the count entry) equals the event's ActionGeo country;
+- the count is at most 10,000 (larger entries are dropped, then the next largest valid entry of that article is tried).
+The same rules apply to WOUND counts. Per article the largest valid count is used (never summed).
+
+**2. One event per count.** Of the packed conflict events that share the article's URL, only events in the count's country are candidates. The count goes to the candidate nearest to the count's own location if that is within 100 km (haversine), else to the candidate with the most articles. All other events from that article get 0.
+
+**3. Cumulative totals.** A killed count above 500 (`wood.cum`) is flagged cumulative (it is a running total, not people in this event; 500 itself is per-person).
+- Woodwind: no per-person notes for those events. Per-person notes only for counts of 1..500 (still capped at `max notes per event`, 48).
+- Severity voice: one long low brass swell instead (it replaces the ordinary severity brass for that event). Chord = root-12 + the severity cluster, sawtooth, attack 40% of the length, release min(2.5 s, 30% of the length), lowpass opening from 60 Hz to 200*2^(bright*4) Hz over the first 45% and closing to 90 Hz. Length in beats = 8 + (16-8) * ln(count/500)/ln(10000/500), clamped to 0..1 of that range (so 500 -> 8 beats, 10,000 -> 16). `sev.cumMin` 8 and `sev.cumMax` 16 are my numbers, not from the chat; the log shows "cumulative total N -> brass swell X beats".
+- The `casualties` modulation feed still uses all counts (cumulative ones included).
+
+**4. Woodwind loudness.** Default `wood.level` lowered 0.5 -> 0.12. Loudness scales gently with persons: amp * lerp(`wood.pmin` 0.7, 1, ln(persons)/ln(500)). The woodwind bus has a soft limiter: compressor (threshold -16 dB, knee 12, ratio 12, attack 3 ms, release 120 ms) followed by a tanh soft clip (k = 1.6, output can never exceed 1.0).
+Measured (true per-sample peaks at each bus output, densest woodwind minute 12:16, data day 2026-12-18, speed 30): woodwind 0.44 (before: 3.25 on a different window), strings 0.62, drone 2.18, weapons 0.63, pulse 0.59, severity 0.55. The pre-master mix peaks at 2.18, all of it the drone (existing behaviour, caught by the master compressor); I did not change the drone level.

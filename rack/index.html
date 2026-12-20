@@ -174,8 +174,10 @@ dev('strings','STRINGS (ARMIES)','#c78bd6',[
  ['lvlVn','violin level',0,1.5,1],
 ],'Each named side plays a string instrument by what it is: armed forces = double bass, state/government = cello, rebels/militants = viola, civilians/others = violin. Two sides: one asks (rising), the other answers (falling, resolves on the root), or both play at once (mirrored).');
 dev('wood','WOODWIND (CASUALTIES)','#d9c25a',[
- ['level','level',0,1,0.5],
+ ['level','level',0,1,0.12],
  ['cap','max notes per event',4,96,48,{step:1}],
+ ['cum','cumulative above (persons)',50,5000,500,{step:1}],
+ ['pmin','loudness at 1 person',0.3,1,0.7],
  ['len','staccato length',0.1,0.9,0.35],
  ['accent','accent every 10th',0,1,0.6],
  ['delay','start delay (steps)',0,8,2,{step:1}],
@@ -183,7 +185,7 @@ dev('wood','WOODWIND (CASUALTIES)','#d9c25a',[
  ['shift','register shift (semi)',-12,12,0,{step:1}],
  ['leap','leap size by attention',0,1,0.7],
  ['demo','DEMO persons per event',0,200,0,{step:1}],
-],'One staccato note per person killed, bassoon to oboe by register. Needs casualty counts in data.json (see fetch_gkg_counts.py). The DEMO slider pretends every event has that many, so you can tune the sound without data. Real counts override it.');
+],'One staccato note per person killed (counts up to the cumulative limit, 500), bassoon to oboe by register. Larger counts are cumulative totals and play a long brass swell instead. Needs casualty counts in data.json (see fetch_gkg_counts.py). The DEMO slider pretends every event has that many, so you can tune the sound without data. Real counts override it.');
 dev('weapons','WEAPONS','#e0a050',[
  ['level','level',0,1,0.7],
  ['tune','timpani tune (semi)',-12,12,0,{step:1}],
@@ -206,7 +208,9 @@ dev('sev','SEVERITY (BRASS)','#ff6b6b',[
  ['beats','length (beats)',2,16,6,{step:1}],
  ['bright','brightness',0,1,0.3],
  ['cluster','cluster',0,2,0,{sel:['0 +1 +6 (tense)','0 +7 (open)','0 +3 +7 (minor)']}],
-],'Casualty proxy: media attention and the mass-violence code, not counts.');
+ ['cumMin','cumulative swell, min (beats)',4,32,8,{step:1}],
+ ['cumMax','cumulative swell, max (beats)',4,48,16,{step:1}],
+],'Casualty proxy: media attention and the mass-violence code. Counts above the woodwind cumulative limit (500) play one long low swell here instead of per-person notes.');
 dev('fx','EFFECTS / MASTER','#8ac4d8',[
  ['revMix','reverb mix',0,1,0.35],
  ['revSize','reverb size (s)',0.5,6,2.5,{unit:' s'}],
@@ -307,7 +311,11 @@ function updateSources(now){
 }
 
 /* ---------- audio graph ---------- */
-function mkBus(id,color){const g=ctx.createGain(),an=ctx.createAnalyser();an.fftSize=256;g.connect(an);g.connect(fx.mix);devs[id]={in:g,an,buf:new Float32Array(256)};}
+function mkBus(id,color){const g=ctx.createGain(),an=ctx.createAnalyser();an.fftSize=256;let o=g;
+  if(id==='wood'){/* soft limiter: compressor, then a tanh soft clip that can never exceed 1.0 */
+    const c=ctx.createDynamicsCompressor();c.threshold.value=-16;c.knee.value=12;c.ratio.value=12;c.attack.value=0.003;c.release.value=0.12;
+    const sh=ctx.createWaveShaper(),cv=new Float32Array(2049),k=1.6;for(let i=0;i<cv.length;i++){const x=i/1024-1;cv[i]=Math.tanh(k*x)/Math.tanh(k)}sh.curve=cv;g.connect(c);c.connect(sh);o=sh}
+  o.connect(an);o.connect(fx.mix);devs[id]={in:g,out:o,an,buf:new Float32Array(256)};}
 function buildIR(){if(!ctx||!fx.conv)return;const len=Math.floor(ctx.sampleRate*E('fx.revSize')),ir=ctx.createBuffer(2,len,ctx.sampleRate);
   for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3.2)}fx.conv.buffer=ir}
 function initAudio(){
@@ -385,7 +393,7 @@ function wood(t,midi,dur,amp,pan,wet){const g=out('wood',t,dur,pan,wet);const e=
   const f=mtof(midi),br=E('wood.bright'),cf=midi<52?520:midi<66?950:1500;
   osc('sawtooth',f,t,d,filt('bandpass',cf*Math.pow(2,br-0.5),1.4,e));osc('triangle',f,t,d,filt('lowpass',Math.min(7000,f*(3+br*5)),0.7,e))}
 function woodwinds(e,t,amp,pan,wet,seed){
-  const lat=e[1],kind=e[3],art=e[4],tone=e[6];let N=e[17]|0;const real=N>0;if(!N)N=E('wood.demo')|0;if(!N||E('wood.level')<=0)return '';
+  const lat=e[1],kind=e[3],art=e[4],tone=e[6];let N=e[17]|0;const real=N>0;if(real&&N>E('wood.cum'))return '';if(!N)N=E('wood.demo')|0;if(!N||E('wood.level')<=0)return '';amp*=lerp(E('wood.pmin'),1,clamp(Math.log(N)/Math.log(E('wood.cum')),0,1));
   const cap=E('wood.cap')|0,n=Math.min(N,cap),per=N/n;wwTimes=wwTimes.filter(x=>x>ctx.currentTime);if(wwTimes.length>260)return 'woodwind: skipped (too many pending notes)';
   const dark=clamp(-tone/8,0,1),r=clamp(0.65*lat01(lat)+0.35*(1-dark),0,1),sh=E('wood.shift')|0,sc=scaleList(34+sh,93+sh);let i=Math.round(r*(sc.length-1)),dir=tone<0?-1:1;
   const leapMax=1+Math.round(Math.min(1,Math.log1p(art)/Math.log(100))*2*E('wood.leap')),rate=[1,1,0.5,2,1,1,1,1,1][kind],sd=60/curBpm/4/rate,t0=t+E('wood.delay')*60/curBpm/4;
@@ -400,11 +408,15 @@ function missile(t,amp,pan,wet){const d=E('weapons.mlen');const g=out('weapons',
   const bp=filt('bandpass',3000,2,e);bp.frequency.setValueAtTime(5000,t);bp.frequency.exponentialRampToValueAtTime(400,t+d);noise(t,d,bp)}
 function bassNote(t,midi,amp,pan,wet,kind){const dur=E('bass.beats')*60/curBpm,br=E('bass.bright');const g=out('bass',t,dur,pan*0.4,wet);const e=ctx.createGain();env(e,t,E('bass.attack'),dur,amp*0.55,0.6);const f=filt('lowpass',150*Math.pow(2,br*4),0.8,e);e.connect(g);
   osc(kind===1?'sawtooth':'triangle',mtof(midi),t,dur,f,0);osc('sine',mtof(midi-12),t,dur,f,0)}
+function swell(t,midi,amp,pan,count){const lo=E('sev.cumMin'),hi=Math.max(lo,E('sev.cumMax')),cum=E('wood.cum'),x=clamp(Math.log(count/cum)/Math.log(CUM_MAX/cum),0,1),beats=lo+(hi-lo)*x,dur=beats*60/curBpm;
+  const o=out('sev',t,dur,pan*0.5,0.5),e=ctx.createGain();env(e,t,dur*0.4,dur,amp*0.5,Math.min(2.5,dur*0.3));const top=200*Math.pow(2,E('sev.bright')*4),f=filt('lowpass',60,0.7,e);
+  f.frequency.setValueAtTime(60,t);f.frequency.exponentialRampToValueAtTime(top,t+dur*0.45);f.frequency.exponentialRampToValueAtTime(90,t+dur);e.connect(o);
+  [[0,1,6],[0,7],[0,3,7]][E('sev.cluster')|0].forEach(i=>osc('sawtooth',mtof(midi+i),t,dur,f,(Math.random()-0.5)*14));return beats}
 function brass(t,midi,amp,pan,g_){const dur=E('sev.beats')*60/curBpm*(0.5+g_),br=E('sev.bright');const o=out('sev',t,dur,pan*0.5,0.4);const e=ctx.createGain();env(e,t,0.5,dur,amp*0.4,0.8);const f=filt('lowpass',200*Math.pow(2,br*4),0.7,e);e.connect(o);
   const set=[[0,1,6],[0,7],[0,3,7]][E('sev.cluster')|0];set.forEach(i=>osc('sawtooth',mtof(midi+i),t,dur,f,(Math.random()-0.5)*14))}
 
 /* ---------- event firing ---------- */
-const TW=[1,0.6,0.3]; let curBpm=70;
+const TW=[1,0.6,0.3]; let curBpm=70; const CUM_MAX=10000; /* largest count kept by pack_data.py */
 function fireEvent(e,t){
   const [tm,lat,lon,kind,art,src,tone,tier,h1,h2,a1,a2,geo,pl]=e,seed=Math.floor(tm*1000)+kind*7919;
   const conf=Math.min(1,Math.log1p(src)/Math.log1p(15))*(geo>=3?1:0.6); const amp=lerp(1,TW[tier],E('data.tier'))*(0.25+0.75*conf);
@@ -419,7 +431,9 @@ function fireEvent(e,t){
    case 1: bassNote(t,rootMidi-12,amp,pan,wet,1);parts.push('tuba');break;
    case 7: tomHit(t,60,0.6,amp,pan,wet);kick(t,amp);parts.push('mass violence: big drum');break;
    default: tomHit(t,90,0.3,amp*0.6,pan,wet);parts.push('tom (force)');}
-  if(kind===7||art>=E('sev.thresh')){brass(t,rootMidi-12,amp,pan,Math.min(1,Math.log1p(art)/Math.log1p(100)));parts.push('severity ('+art+' articles)')}
+  const killed=e[17]|0;
+  if(killed>E('wood.cum')&&E('sev.level')>0){const b=swell(t,rootMidi-12,amp,pan,killed);parts.push('cumulative total '+killed+' -> brass swell '+b.toFixed(1)+' beats')}
+  else if(kind===7||art>=E('sev.thresh')){brass(t,rootMidi-12,amp,pan,Math.min(1,Math.log1p(art)/Math.log1p(100)));parts.push('severity ('+art+' articles)')}
   {const w=woodwinds(e,t,amp,pan,wet,seed);if(w)parts.push(w)}
   vis.push({t,lat,lon,kind});visLog.push({t,txt:`<b>${hhmm(tm)}</b> ${DATA.places[pl]||''} · ${KINDS[kind]} → ${parts.join(' + ')}`});
 }
