@@ -1,0 +1,9 @@
+data/
+out/
+*.wav
+*.mp3
+.venv/
+.env
+.DS_Store
+__pycache__/
+rack/data.json

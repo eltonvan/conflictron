@@ -1,0 +1,21 @@
+{
+  "version": "2.0.0",
+  "inputs": [
+    { "id": "day", "type": "promptString", "description": "Day as YYYYMMDD", "default": "20261218" },
+    { "id": "slot", "type": "promptString", "description": "30-minute slot of the day, 0-47", "default": "12" }
+  ],
+  "tasks": [
+    { "label": "Rack: serve on http://localhost:8000", "type": "shell", "command": "python3 -m http.server 8000 --directory rack",
+      "isBackground": true, "problemMatcher": [], "presentation": { "panel": "dedicated" } },
+    { "label": "Data: fetch casualty counts (GKG)", "type": "shell",
+      "command": "python3 fetch_gkg_counts.py ${input:day} data/${input:day}.export.CSV data/casualties_${input:day}.csv --sample", "problemMatcher": [] },
+    { "label": "Data: pack day into rack/data.json", "type": "shell",
+      "command": "python3 pack_data.py data/${input:day}.export.CSV data/casualties_${input:day}.csv", "problemMatcher": [] },
+    { "label": "Data: filter to items (CSV)", "type": "shell",
+      "command": "python3 filter_gdelt.py data/${input:day}.export.CSV --out out/items_${input:day}.csv", "problemMatcher": [] },
+    { "label": "Audio: render one 30-min slot (wav + event log)", "type": "shell",
+      "command": "python3 render_v2.py data/${input:day}.export.CSV ${input:slot} out/v2_slot${input:slot} && ffmpeg -y -loglevel error -i out/v2_slot${input:slot}.wav -b:a 96k out/v2_slot${input:slot}.mp3", "problemMatcher": [] },
+    { "label": "Aircraft: poll adsb.lol (run on the homelab)", "type": "shell",
+      "command": "python3 adsb_poll.py --every 60", "isBackground": true, "problemMatcher": [] }
+  ]
+}

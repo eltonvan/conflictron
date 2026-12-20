@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conflict Rack: a data-driven instrument</title>
+<link rel="icon" href="data:,">
+<meta name="claude:search" content="An interactive rack of sound devices, like a music-software rack, driven live by one day of open GDELT conflict-event data. You power it on, then tweak drone, pulse, shaker, string armies, weapons and effects, and route data feeds (density, tone, latitude, attention) to any knob. Dark hardware-rack look with a world dot map. Related: sonification, modular synth, generative music, data audio.">
+<style>
+:root{--bg:#0d0f12;--panel:#161a20;--panel2:#1d222a;--line:#2a313b;--ink:#d8dee6;--dim:#7d8896;--acc:#e8a33d;--ok:#5fbf8a;--bad:#e0605a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.35 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);background:#101318;position:sticky;top:0;z-index:5}
+h1{font-size:15px;margin:0;letter-spacing:.12em;text-transform:uppercase}
+h1 small{color:var(--dim);letter-spacing:0;text-transform:none;font-weight:400;margin-left:8px}
+button,select{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:5px 9px;font:inherit;cursor:pointer}
+button:hover{border-color:var(--acc)}
+button.on{background:var(--acc);color:#111;border-color:var(--acc)}
+#power{padding:7px 16px;font-weight:700;letter-spacing:.1em}
+.clock{margin-left:auto;color:var(--acc);font-size:15px}
+.clock small{color:var(--dim);font-size:11px;margin-left:6px}
+main{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+.top{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:12px;padding:12px 16px}
+@media(max-width:900px){.top{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:6px}
+canvas{display:block;width:100%}
+#map{height:230px;background:#0a0c0f;border-radius:6px 6px 0 0}
+.log{height:120px;overflow:hidden;padding:8px 10px;color:var(--dim);font-size:12px;border-top:1px solid var(--line)}
+.log b{color:var(--ink);font-weight:400}
+.side{display:flex;flex-direction:column;gap:12px}
+#scope{height:80px;background:#0a0c0f;border-radius:6px 6px 0 0}
+.srcs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px}
+.src{font-size:11px;color:var(--dim)}
+.src div{height:6px;background:#0a0c0f;border-radius:3px;margin-top:3px;overflow:hidden}
+.src i{display:block;height:100%;width:0;background:var(--ok)}
+.pre{display:flex;flex-wrap:wrap;gap:6px;padding:8px;align-items:center}
+.pre span{color:var(--dim);font-size:11px;margin-right:4px}
+.rack{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px;padding:0 16px 40px}
+.dev{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--c);border-radius:6px;overflow:hidden}
+.dev.mute{opacity:.5}
+.dh{display:flex;align-items:center;gap:6px;padding:7px 10px;background:var(--panel2);border-bottom:1px solid var(--line)}
+.dh b{letter-spacing:.14em;font-size:12px;color:var(--c)}
+.dh .sp{flex:1}
+.dh button{padding:1px 7px;font-size:11px}
+.meter{width:46px;height:8px;background:#0a0c0f;border-radius:2px;overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--c)}
+.pr{display:grid;grid-template-columns:96px minmax(0,1fr) 46px;gap:6px;align-items:center;padding:4px 10px}
+.pr label{color:var(--dim);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pr .val{text-align:right;font-size:11px}
+.pr .m{grid-column:2/4;display:grid;grid-template-columns:96px minmax(0,1fr);gap:6px;align-items:center;margin-top:-2px}
+.pr .m select{font-size:10px;padding:1px 3px;color:var(--dim)}
+.pr .m select.act{color:var(--acc);border-color:var(--acc)}
+.pr button[data-k]{justify-self:start;padding:2px 14px;font-size:11px}
+.pr select[data-k]{width:100%;font-size:11px;padding:3px 4px}
+.eff{height:3px;background:#0a0c0f;position:relative;border-radius:2px;margin-top:1px}
+.eff i{position:absolute;top:-1px;width:3px;height:5px;background:var(--acc);border-radius:1px;left:0}
+input[type=range]{width:100%;accent-color:var(--c,var(--acc));margin:0;height:16px}
+.m input[type=range]{height:10px}
+.chips{display:flex;flex-wrap:wrap;gap:4px;padding:6px 10px}
+.chips button{padding:2px 7px;font-size:11px}
+.note{padding:6px 10px;color:var(--dim);font-size:11px;border-top:1px solid var(--line)}
+footer{padding:10px 16px 30px;color:var(--dim);font-size:11px;max-width:900px}
+</style>
+
+<header>
+  <h1>Conflict Rack<small>open GDELT events as a playable instrument</small></h1>
+  <button id="power">POWER ON</button>
+  <button id="play" disabled>PAUSE</button>
+  <span id="status" style="color:var(--dim)">loading data…</span>
+  <div class="clock"><span id="clk">--:--:--</span><small id="clkn">data time (proxy)</small></div>
+</header>
+
+<main>
+<div class="top">
+  <div class="card">
+    <canvas id="map"></canvas>
+    <div class="log" id="log"></div>
+  </div>
+  <div class="side">
+    <div class="card">
+      <canvas id="scope"></canvas>
+      <div class="srcs" id="srcs"></div>
+    </div>
+    <div class="card pre" id="presets"><span>PRESETS</span></div>
+  </div>
+</div>
+<div class="rack" id="rack"></div>
+</main>
+<footer>
+Data: GDELT 1.0 daily events for 2026-12-18 (media-reported, not ground truth; the US is muted by default). Time of day is a proxy from processing order, since the daily file has no clock time. There are no casualty figures in GDELT: the severity voice follows media attention (article count) and the mass-violence code. These events are real harm to real people: this is a tool for awareness, not a spectacle. Non-commercial use.
+</footer>
+
+<script>
+"use strict";
+const $=(s,r=document)=>r.querySelector(s);
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)), lerp=(a,b,t)=>a+(b-a)*t;
+const SRC=['none','density','darkness','latitude','attention','rate','casualties','lfo1','lfo2'];
+const KINDS=['force','blockade','occupation','small arms','artillery','air','ceasefire','mass violence','assault'];
+const KCOL=['#8aa4c8','#6fb7b0','#b79a6f','#e0a050','#e0605a','#b58be0','#7d8896','#ff3b3b','#d98c5f'];
+const PHRYG=[0,1,3,5,7,8,10];
+
+/* ---------- parameter registry ---------- */
+const DEV=[]; const PD={}; const base={}; const mod={}; const eff={};
+function dev(id,title,color,params,note){DEV.push({id,title,color,params,note});
+  params.forEach(p=>{const [k,name,min,max,def,o]=p; const key=id+'.'+k; PD[key]={key,dev:id,name,min,max,def,o:o||{}}; base[key]=def; mod[key]={src:'none',amt:0}; eff[key]=def;});}
+const E=k=>eff[k];
+const L=(o)=>Object.assign({log:true},o||{});
+dev('data','DATA IN','#e8a33d',[
+ ['speed','speed (data s / s)',1,1200,30,L({unit:'x'})],
+ ['start','window start (min)',0,1440,360,{step:1,fmt:v=>hhmm(v)}],
+ ['len','window length (min)',5,180,30,{step:1,unit:' min'}],
+ ['loop','loop window',0,1,1,{tog:1}],
+ ['muteUS','mute US events',0,1,1,{tog:1}],
+ ['minSrc','min sources',1,12,1,{step:1}],
+ ['maxPer','max events / step',1,8,3,{step:1}],
+ ['tier','tier contrast',0,1,0.7,{}],
+],'Kinds on/off below. Each event is queued and fires on the next 16th step.');
+dev('mod','MODULATION','#c9b458',[
+ ['lfo1','LFO 1 rate (Hz)',0.01,2,0.08,L({unit:'Hz'})],
+ ['lfo2','LFO 2 rate (Hz)',0.01,4,0.35,L({unit:'Hz'})],
+ ['window','feed look-back (min)',2,60,10,{step:1,unit:' min'}],
+],'Feeds: density, darkness (negative tone), latitude, attention, rate, 2 LFOs. Pick one under any knob to route it. Amount swings the knob around its set value; the orange tick shows the live value.');
+dev('drone','DRONE','#6aa3e8',[
+ ['level','level',0,1,0.5],
+ ['rootSrc','root follows',0,2,0,{sel:['event latitude','density','fixed']}],
+ ['root','root offset (semi)',-12,12,0,{step:1}],
+ ['chord','chord',0,3,0,{sel:['root+5th+b2 (dark)','root+5th+m3','root+5th+sus4','power']}],
+ ['bright','brightness',0,1,0.35],
+ ['detune','detune (cents)',0,40,12,{step:1}],
+ ['sub','sub bass',0,1,0.5],
+ ['lfoRate','shimmer rate (Hz)',0.02,3,0.15,L({unit:'Hz'})],
+ ['lfoDepth','shimmer depth',0,1,0.3],
+ ['glide','glide time (s)',0.2,8,3,{unit:' s'}],
+],'Continuous bed. Root and brightness follow the data feed.');
+dev('pulse','PULSE (BASS DRUM)','#e0605a',[
+ ['level','level',0,1,0.8],
+ ['bpmMin','tempo min',40,120,54,{step:1}],
+ ['bpmMax','tempo max',50,180,96,{step:1}],
+ ['follow','tempo follows density',0,1,0.8],
+ ['pitch','kick pitch (Hz)',30,70,44,{step:1}],
+ ['sweep','kick sweep (Hz)',20,220,95,{step:1}],
+ ['decay','kick decay (s)',0.08,0.7,0.22],
+ ['click','click',0,1,0.25],
+ ['beat3','beat 3 level',0,1,0.6],
+ ['ghost','ghost hits',0,1,0.3],
+ ['swing','swing',0,0.5,0],
+],'Kick on beats 1 and 3 of every bar. Tempo = event density of the day.');
+dev('shaker','SHAKER / TICKS','#8fb87a',[
+ ['level','level',0,1,0.5],
+ ['input','trigger from',0,3,0,{sel:['threat & force events','conflict events','both','steady 16ths']}],
+ ['keep','keep fraction',0,1,1],
+ ['decay','decay (s)',0.01,0.12,0.03],
+ ['hp','brightness (Hz)',2000,9000,5500,{step:50}],
+ ['accent','accent',0,1,0.5],
+],'Texture layer. Threats, shows of force and coercion events become soft ticks.');
+dev('strings','STRINGS (ARMIES)','#c78bd6',[
+ ['level','level',0,1,0.5],
+ ['simul','simultaneous chance',0,1,0.3],
+ ['phrase','phrase length (notes)',3,8,4,{step:1}],
+ ['note','note length (steps)',1,4,2,{step:1}],
+ ['attack','attack (s)',0.01,0.5,0.06],
+ ['bright','brightness',0,1,0.5],
+ ['vib','vibrato',0,1,0.5],
+ ['shift','register shift (semi)',-12,12,0,{step:1}],
+ ['spread','stereo spread',0,1,0.5],
+ ['lvlB','double bass level',0,1.5,1],
+ ['lvlC','cello level',0,1.5,1],
+ ['lvlVa','viola level',0,1.5,1],
+ ['lvlVn','violin level',0,1.5,1],
+],'Each named side plays a string instrument by what it is: armed forces = double bass, state/government = cello, rebels/militants = viola, civilians/others = violin. Two sides: one asks (rising), the other answers (falling, resolves on the root), or both play at once (mirrored).');
+dev('wood','WOODWIND (CASUALTIES)','#d9c25a',[
+ ['level','level',0,1,0.5],
+ ['cap','max notes per event',4,96,48,{step:1}],
+ ['len','staccato length',0.1,0.9,0.35],
+ ['accent','accent every 10th',0,1,0.6],
+ ['delay','start delay (steps)',0,8,2,{step:1}],
+ ['bright','brightness',0,1,0.5],
+ ['shift','register shift (semi)',-12,12,0,{step:1}],
+ ['leap','leap size by attention',0,1,0.7],
+ ['demo','DEMO persons per event',0,200,0,{step:1}],
+],'One staccato note per person killed, bassoon to oboe by register. Needs casualty counts in data.json (see fetch_gkg_counts.py). The DEMO slider pretends every event has that many, so you can tune the sound without data. Real counts override it.');
+dev('weapons','WEAPONS','#e0a050',[
+ ['level','level',0,1,0.7],
+ ['tune','timpani tune (semi)',-12,12,0,{step:1}],
+ ['tdecay','timpani decay (s)',0.2,1.6,0.5],
+ ['drum','bass drum with artillery',0,1,0.6],
+ ['burst','small-arms burst',1,6,3,{step:1}],
+ ['pbright','pizz brightness',0,1,0.6],
+ ['mlen','missile length (s)',0.3,3,1],
+ ['tom','assault tom (Hz)',60,220,130,{step:1}],
+],'Artillery: timpani + bass drum. Small arms: pizzicato burst. Air: falling missile. Assault: tom.');
+dev('bass','OCCUPATION / BLOCKADE','#b79a6f',[
+ ['level','level',0,1,0.5],
+ ['beats','length (beats)',2,16,6,{step:1}],
+ ['bright','brightness',0,1,0.3],
+ ['attack','attack (s)',0.05,2,0.5],
+],'Long low notes: double basses (occupation) and tuba (blockade).');
+dev('sev','SEVERITY (BRASS)','#ff6b6b',[
+ ['level','level',0,1,0.5],
+ ['thresh','article threshold',3,100,20,{step:1}],
+ ['beats','length (beats)',2,16,6,{step:1}],
+ ['bright','brightness',0,1,0.3],
+ ['cluster','cluster',0,2,0,{sel:['0 +1 +6 (tense)','0 +7 (open)','0 +3 +7 (minor)']}],
+],'Casualty proxy: media attention and the mass-violence code, not counts.');
+dev('fx','EFFECTS / MASTER','#8ac4d8',[
+ ['revMix','reverb mix',0,1,0.35],
+ ['revSize','reverb size (s)',0.5,6,2.5,{unit:' s'}],
+ ['unc','uncertainty to reverb',0,1,0.6],
+ ['dlyMix','delay mix',0,1,0.15],
+ ['dlyTime','delay time (s)',0.1,1,0.375,{unit:' s'}],
+ ['dlyFb','delay feedback',0,0.9,0.4],
+ ['lp','low-pass (Hz)',500,18000,14000,L({step:10})],
+ ['master','master level',0,1,0.8],
+],'Weak sources get more reverb (blurred). Strong ones are clear.');
+
+const PRESETS={
+ 'Default':{},
+ 'Dread':{base:{'pulse.bpmMin':44,'pulse.bpmMax':66,'drone.bright':0.15,'fx.revMix':0.55,'shaker.level':0.2,'drone.level':0.7,'strings.attack':0.3}},
+ 'March':{base:{'pulse.bpmMin':84,'pulse.bpmMax':120,'pulse.level':1,'shaker.level':0.8,'shaker.input':2,'drone.level':0.3,'pulse.ghost':0.7,'weapons.level':0.9}},
+ 'Ambient':{base:{'pulse.level':0,'shaker.level':0,'drone.level':0.85,'drone.bright':0.5,'fx.revMix':0.6,'fx.revSize':4.5,'strings.attack':0.4,'sev.level':0.7}},
+ 'Only drone':{base:{'pulse.level':0,'shaker.level':0,'strings.level':0,'wood.level':0,'weapons.level':0,'bass.level':0,'sev.level':0,'drone.level':0.9}},
+ 'Fast replay':{base:{'data.speed':300,'data.maxPer':4,'pulse.bpmMin':70,'pulse.bpmMax':110}}
+};
+const DEFMOD={'drone.bright':['density',0.6],'strings.bright':['attention',0.4],'shaker.level':['rate',0.35],'fx.revMix':['darkness',0.3],'pulse.sweep':['density',0.2]};
+
+/* ---------- state ---------- */
+let DATA=null, ctx=null, running=false, playing=true, devs={}, fx={}, noiseBuf=null;
+let dataT=360, endT=390, ci=0, ti=0, pendC=[], pendT=[], solo=null; const muted={}; const kindOn=KINDS.map(()=>true);
+let srcVal={density:0,darkness:0,latitude:0.5,attention:0,rate:0,casualties:0,lfo1:0,lfo2:0};
+let rootMidi=36, stepIdx=0, nextT=0, vis=[], visLog=[], lastCtl=0;
+function hhmm(v){v=Math.round(v);return String(Math.floor(v/60)%24).padStart(2,'0')+':'+String(v%60).padStart(2,'0')}
+const ui={};
+
+/* ---------- UI ---------- */
+function fmtVal(p,v){const o=p.o; if(o.sel) return ''; if(o.tog) return v?'on':'off'; if(o.fmt) return o.fmt(v);
+  const r=p.max-p.min; const d=r>=200?0:r>=20?1:r>=2?2:3; const s=(o.step===1)?v.toFixed(0):v.toFixed(d); return s+(o.unit&&!o.unit.startsWith(' ')?o.unit:'')+(o.unit&&o.unit.startsWith(' ')?o.unit:'');}
+function toN(p,v){return p.o.log?(Math.log(v)-Math.log(p.min))/(Math.log(p.max)-Math.log(p.min)):(v-p.min)/(p.max-p.min)}
+function fromN(p,n){n=clamp(n,0,1);let v=p.o.log?Math.exp(lerp(Math.log(p.min),Math.log(p.max),n)):lerp(p.min,p.max,n);if(p.o.step)v=Math.round(v/p.o.step)*p.o.step;return v}
+function buildRack(){
+  const rack=$('#rack');
+  DEV.forEach(d=>{
+    const el=document.createElement('section'); el.className='dev'; el.style.setProperty('--c',d.color); el.id='dev-'+d.id;
+    const hasLevel=!!PD[d.id+'.level'];
+    el.innerHTML=`<div class="dh"><b>${d.title}</b><span class="sp"></span>${hasLevel?'<div class="meter"><i></i></div><button data-m>M</button><button data-s>S</button>':''}</div>`;
+    if(d.id==='data'){const ch=document.createElement('div');ch.className='chips';
+      KINDS.forEach((k,i)=>{const b=document.createElement('button');b.textContent=k;b.className='on';b.style.borderColor=KCOL[i];b.onclick=()=>{kindOn[i]=!kindOn[i];b.classList.toggle('on',kindOn[i])};ch.appendChild(b)});
+      el.appendChild(ch);}
+    d.params.forEach(p=>{const key=d.id+'.'+p[0]; const pd=PD[key]; const row=document.createElement('div'); row.className='pr';
+      let ctl='';
+      if(pd.o.sel) ctl=`<select data-k="${key}">${pd.o.sel.map((s,i)=>`<option value="${i}">${s}</option>`).join('')}</select>`;
+      else if(pd.o.tog) ctl=`<button data-k="${key}" class="${pd.def?'on':''}">${pd.def?'on':'off'}</button>`;
+      else ctl=`<div><input type="range" min="0" max="1000" step="1" data-k="${key}"><div class="eff"><i></i></div></div>`;
+      row.innerHTML=`<label title="${pd.name}">${pd.name}</label>${ctl}<span class="val"></span>`;
+      if(!pd.o.sel&&!pd.o.tog){const m=document.createElement('div');m.className='m';
+        m.innerHTML=`<select data-ms="${key}">${SRC.map(s=>`<option>${s}</option>`).join('')}</select><input type="range" min="-100" max="100" value="0" data-ma="${key}">`;row.appendChild(m);}
+      el.appendChild(row);
+      const u={row,val:row.querySelector('.val'),eff:row.querySelector('.eff i'),rng:row.querySelector('input[data-k]'),sel:row.querySelector('select[data-k]'),tog:row.querySelector('button[data-k]'),ms:row.querySelector('[data-ms]'),ma:row.querySelector('[data-ma]')};
+      ui[key]=u;
+      if(u.rng) u.rng.oninput=()=>{base[key]=fromN(pd,u.rng.value/1000);refreshVal(key)};
+      if(u.sel) u.sel.onchange=()=>{base[key]=+u.sel.value};
+      if(u.tog) u.tog.onclick=()=>{base[key]=base[key]?0:1;u.tog.classList.toggle('on',!!base[key]);u.tog.textContent=base[key]?'on':'off'};
+      if(u.ms) u.ms.onchange=()=>{mod[key].src=u.ms.value;u.ms.classList.toggle('act',u.ms.value!=='none')};
+      if(u.ma) u.ma.oninput=()=>{mod[key].amt=u.ma.value/100*2};
+    });
+    if(d.note){const n=document.createElement('div');n.className='note';n.textContent=d.note;el.appendChild(n)}
+    if(hasLevel){el.querySelector('[data-m]').onclick=e=>{muted[d.id]=!muted[d.id];el.classList.toggle('mute',!!muted[d.id]);e.target.classList.toggle('on',!!muted[d.id])};
+      el.querySelector('[data-s]').onclick=e=>{solo=(solo===d.id)?null:d.id;document.querySelectorAll('[data-s]').forEach(b=>b.classList.remove('on'));if(solo)e.target.classList.add('on')};}
+    rack.appendChild(el);
+  });
+  syncUI();
+}
+function refreshVal(key){const p=PD[key],u=ui[key]; if(u.val) u.val.textContent=fmtVal(p,base[key]);}
+function syncUI(){Object.keys(PD).forEach(key=>{const p=PD[key],u=ui[key];
+  if(u.rng) u.rng.value=Math.round(toN(p,base[key])*1000); if(u.sel) u.sel.value=base[key];
+  if(u.tog){u.tog.classList.toggle('on',!!base[key]);u.tog.textContent=base[key]?'on':'off'}
+  if(u.ms){u.ms.value=mod[key].src;u.ms.classList.toggle('act',mod[key].src!=='none');u.ma.value=mod[key].amt/2*100}
+  refreshVal(key);});}
+function applyPreset(name){const pr=PRESETS[name]; Object.keys(PD).forEach(k=>{base[k]=PD[k].def;mod[k]={src:'none',amt:0}});
+  Object.entries(DEFMOD).forEach(([k,[s,a]])=>mod[k]={src:s,amt:a});
+  if(pr.base)Object.assign(base,pr.base); if(pr.mod)Object.entries(pr.mod).forEach(([k,[s,a]])=>mod[k]={src:s,amt:a});
+  syncUI(); jumpTo(base['data.start']); buildIR();}
+function buildPresets(){const el=$('#presets');Object.keys(PRESETS).forEach(n=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>applyPreset(n);el.appendChild(b)});
+  const s=document.createElement('button');s.textContent='save A';s.onclick=()=>{try{localStorage.setItem('rackA',JSON.stringify({base,mod}))}catch(e){}};
+  const l=document.createElement('button');l.textContent='load A';l.onclick=()=>{try{const o=JSON.parse(localStorage.getItem('rackA')||'null');if(o){Object.assign(base,o.base);Object.assign(mod,o.mod);syncUI();buildIR()}}catch(e){}};
+  el.append(s,l);
+  const sg=$('#srcs');['density','darkness','latitude','attention','rate','casualties','lfo1','lfo2'].forEach(n=>{const d=document.createElement('div');d.className='src';d.innerHTML=n+'<div><i data-src="'+n+'"></i></div>';sg.appendChild(d)});}
+
+/* ---------- data feeds ---------- */
+function bsearch(arr,t){let lo=0,hi=arr.length;while(lo<hi){const m=(lo+hi)>>1;if(arr[m][0]<t)lo=m+1;else hi=m}return lo}
+function jumpTo(t){dataT=t;endT=t+E('data.len')||t+30;ci=bsearch(DATA.core,dataT);ti=bsearch(DATA.ticks,dataT);pendC=[];pendT=[]}
+function computeEff(){Object.keys(PD).forEach(key=>{const p=PD[key],m=mod[key];
+  if(p.o.sel||p.o.tog||m.src==='none'||!m.amt){eff[key]=base[key];return}
+  const n=toN(p,base[key])+m.amt*((srcVal[m.src]||0)-0.5);eff[key]=fromN({...p,o:{...p.o,step:0}},n)})}
+function updateSources(now){
+  if(!DATA)return; const w=E('mod.window'); const a=bsearch(DATA.core,dataT-w),b=bsearch(DATA.core,dataT);
+  let n=0,sl=0,st=0,sa=0,sw=0,sc=0; for(let i=a;i<b;i++){const e=DATA.core[i]; if(e[14]&&base['data.muteUS'])continue; n++; sl+=e[1]*e[4];sw+=e[4];st+=e[6];sa+=Math.log1p(e[4]);sc+=e[17]||0}
+  srcVal.casualties=clamp(Math.log1p(sc)/Math.log(1000),0,1);
+  const mi=clamp(Math.floor(dataT),0,1439); srcVal.density=clamp(DATA.dens[mi],0,1);
+  srcVal.rate=clamp(n/(w*3),0,1);
+  if(n){srcVal.latitude=clamp((sl/sw+60)/130,0,1);srcVal.darkness=clamp(-(st/n)/8,0,1);srcVal.attention=clamp((sa/n)/Math.log(60),0,1)}
+  srcVal.lfo1=0.5+0.5*Math.sin(2*Math.PI*E('mod.lfo1')*now);srcVal.lfo2=0.5+0.5*Math.sin(2*Math.PI*E('mod.lfo2')*now);
+}
+
+/* ---------- audio graph ---------- */
+function mkBus(id,color){const g=ctx.createGain(),an=ctx.createAnalyser();an.fftSize=256;g.connect(an);g.connect(fx.mix);devs[id]={in:g,an,buf:new Float32Array(256)};}
+function buildIR(){if(!ctx||!fx.conv)return;const len=Math.floor(ctx.sampleRate*E('fx.revSize')),ir=ctx.createBuffer(2,len,ctx.sampleRate);
+  for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3.2)}fx.conv.buffer=ir}
+function initAudio(){
+  ctx=new (window.AudioContext||window.webkitAudioContext)();
+  fx.mix=ctx.createGain(); fx.revIn=ctx.createGain(); fx.conv=ctx.createConvolver(); fx.revG=ctx.createGain();
+  fx.dly=ctx.createDelay(1.2); fx.dfb=ctx.createGain(); fx.dg=ctx.createGain();
+  fx.lp=ctx.createBiquadFilter(); fx.lp.type='lowpass'; fx.comp=ctx.createDynamicsCompressor(); fx.master=ctx.createGain(); fx.an=ctx.createAnalyser(); fx.an.fftSize=1024; fx.sbuf=new Float32Array(1024);
+  fx.mix.connect(fx.lp); fx.revIn.connect(fx.conv); fx.conv.connect(fx.revG); fx.revG.connect(fx.lp);
+  fx.mix.connect(fx.dly); fx.dly.connect(fx.dfb); fx.dfb.connect(fx.dly); fx.dly.connect(fx.dg); fx.dg.connect(fx.lp);
+  fx.mix.connect(fx.revIn); /* base send of everything */
+  fx.lp.connect(fx.comp); fx.comp.connect(fx.master); fx.master.connect(fx.an); fx.master.connect(ctx.destination);
+  ['drone','pulse','shaker','strings','wood','weapons','bass','sev'].forEach(id=>mkBus(id));
+  const nb=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;noiseBuf=nb;
+  buildIR(); buildDrone(); nextT=ctx.currentTime+0.1; stepIdx=0;
+}
+let drone=null;
+function buildDrone(){drone={n:[],lfo:ctx.createOscillator(),lfoG:ctx.createGain(),amp:ctx.createGain(),flt:ctx.createBiquadFilter()};
+  drone.flt.type='lowpass';drone.flt.Q.value=0.8;drone.amp.gain.value=0.7;drone.lfo.type='sine';drone.lfo.connect(drone.lfoG);drone.lfoG.connect(drone.amp.gain);drone.lfo.start();
+  for(let i=0;i<4;i++){const g=ctx.createGain();g.gain.value=0.25;const os=[0,1].map(j=>{const o=ctx.createOscillator();o.type=j?'sawtooth':'triangle';o.frequency.value=55;o.connect(g);o.start();return o});g.connect(drone.flt);drone.n.push({g,os})}
+  drone.flt.connect(drone.amp);drone.amp.connect(devs.drone.in);}
+const mtof=m=>440*Math.pow(2,(m-69)/12);
+function chordInt(){return [[0,7,13],[0,7,15],[0,7,17],[0,7,12]][E('drone.chord')|0]}
+function controlTick(){
+  const now=ctx.currentTime, T=0.06;
+  // drone
+  const ci_=chordInt(); const root=rootMidi; const det=E('drone.detune');
+  const ints=[ci_[0],ci_[1],ci_[2],-12]; const lv=[0.28,0.22,0.16,E('drone.sub')*0.5];
+  drone.n.forEach((n,i)=>{const f=mtof(root+ints[i]);n.os[0].frequency.setTargetAtTime(f,now,E('drone.glide')/3);n.os[1].frequency.setTargetAtTime(f,now,E('drone.glide')/3);
+    n.os[0].detune.setTargetAtTime(-det,now,0.1);n.os[1].detune.setTargetAtTime(det,now,0.1);n.g.gain.setTargetAtTime(lv[i],now,0.2)});
+  drone.flt.frequency.setTargetAtTime(120*Math.pow(2,E('drone.bright')*5),now,0.15);
+  drone.lfo.frequency.setTargetAtTime(E('drone.lfoRate'),now,0.1);drone.lfoG.gain.setTargetAtTime(E('drone.lfoDepth')*0.35,now,0.1);
+  // buses
+  const anySolo=solo!==null;
+  Object.keys(devs).forEach(id=>{const on=!muted[id]&&(!anySolo||solo===id);devs[id].in.gain.setTargetAtTime(on?E(id+'.level')*(id==='drone'?1:1.0):0,now,T)});
+  // fx
+  fx.revG.gain.setTargetAtTime(E('fx.revMix')*1.2,now,T);fx.dg.gain.setTargetAtTime(E('fx.dlyMix'),now,T);fx.dfb.gain.value=E('fx.dlyFb');fx.dly.delayTime.setTargetAtTime(E('fx.dlyTime'),now,0.1);
+  fx.lp.frequency.setTargetAtTime(E('fx.lp'),now,T);fx.master.gain.setTargetAtTime(E('fx.master'),now,T);
+}
+function pickScale(x,lo,hi){const pc=((rootMidi%12)+12)%12;const s=[];for(let m=lo;m<=hi;m++)if(PHRYG.includes(((m-pc)%12+12)%12))s.push(m);return s[Math.round(clamp(x,0,1)*(s.length-1))]}
+const lat01=l=>clamp((l+60)/130,0,1);
+function out(devId,t,dur,pan,wet){const g=ctx.createGain(),p=ctx.createStereoPanner();p.pan.value=clamp(pan,-1,1);g.connect(p);p.connect(devs[devId].in);
+  const s=ctx.createGain();s.gain.value=wet;p.connect(s);s.connect(fx.revIn);
+  setTimeout(()=>{try{g.disconnect();p.disconnect();s.disconnect()}catch(e){}},Math.max(0,(t-ctx.currentTime+dur+0.6)*1000));return g}
+function env(g,t,a,dur,pk,rel){const h=Math.max(t+a,t+dur-rel);g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(pk,t+a);g.gain.setValueAtTime(pk,h);g.gain.exponentialRampToValueAtTime(0.0001,h+rel)}
+function osc(type,f,t,dur,dest,det){const o=ctx.createOscillator();o.type=type;o.frequency.value=f;if(det)o.detune.value=det;o.connect(dest);o.start(t);o.stop(t+dur+0.2);return o}
+function noise(t,dur,dest){const s=ctx.createBufferSource();s.buffer=noiseBuf;s.loop=true;s.connect(dest);s.start(t,Math.random());s.stop(t+dur+0.05);return s}
+function filt(type,f,q,dest){const x=ctx.createBiquadFilter();x.type=type;x.frequency.value=f;x.Q.value=q||0.7;x.connect(dest);return x}
+function kick(t,v){const f0=E('pulse.pitch'),sw=E('pulse.sweep'),d=E('pulse.decay');const g=out('pulse',t,d,0,0.05);const o=ctx.createOscillator();o.frequency.setValueAtTime(f0+sw,t);o.frequency.exponentialRampToValueAtTime(f0,t+0.06);
+  const e=ctx.createGain();e.gain.setValueAtTime(v,t);e.gain.exponentialRampToValueAtTime(0.001,t+d);o.connect(e);e.connect(g);o.start(t);o.stop(t+d+0.05);
+  if(E('pulse.click')>0.01){const c=ctx.createGain();c.gain.setValueAtTime(v*0.4*E('pulse.click'),t);c.gain.exponentialRampToValueAtTime(0.001,t+0.015);noise(t,0.02,filt('bandpass',2500,1,c));c.connect(g)}}
+function shaker(t,v){const d=E('shaker.decay');const g=out('shaker',t,d,(Math.random()-0.5)*0.6,0.1);const e=ctx.createGain();e.gain.setValueAtTime(v,t);e.gain.exponentialRampToValueAtTime(0.001,t+d);e.connect(g);noise(t,d,filt('highpass',E('shaker.hp'),0.8,e))}
+function tomHit(t,f,dec,v,pan,wet){const g=out('weapons',t,dec,pan,wet);const o=ctx.createOscillator();o.frequency.setValueAtTime(f*1.5,t);o.frequency.exponentialRampToValueAtTime(f,t+0.05);const e=ctx.createGain();e.gain.setValueAtTime(v,t);e.gain.exponentialRampToValueAtTime(0.001,t+dec);o.connect(e);e.connect(g);o.start(t);o.stop(t+dec+0.05)}
+const STR=[{lo:28,hi:52,cut:380,vib:0.0025,l:'lvlB',n:'double bass'},{lo:36,hi:64,cut:750,vib:0.004,l:'lvlC',n:'cello'},{lo:48,hi:76,cut:1200,vib:0.005,l:'lvlVa',n:'viola'},{lo:55,hi:91,cut:1900,vib:0.006,l:'lvlVn',n:'violin'}];
+function hash(x){x=Math.imul(x^(x>>>15),2246822507);x=Math.imul(x^(x>>>13),3266489909);return((x^(x>>>16))>>>0)/4294967296}
+function scaleList(lo,hi){const pc=((rootMidi%12)+12)%12,s=[];for(let m=lo;m<=hi;m++)if(PHRYG.includes(((m-pc)%12+12)%12))s.push(m);return s}
+function bow(cls,t,midi,dur,amp,pan,wet){const S=STR[cls];const g=out('strings',t,dur,pan,wet);const e=ctx.createGain();env(e,t,Math.min(E('strings.attack'),dur*0.5),dur,amp*0.45*E('strings.'+S.l),Math.min(0.12,dur*0.4));
+  const f=filt('lowpass',S.cut*Math.pow(2,(E('strings.bright')-0.5)*3),0.7,e);e.connect(g);const fr=mtof(midi),vib=E('strings.vib');
+  [-6,6].forEach(d=>{const o=osc('sawtooth',fr,t,dur,f,d);if(vib>0.01){const l=ctx.createOscillator(),lg=ctx.createGain();l.frequency.value=5.2;lg.gain.value=fr*S.vib*vib;l.connect(lg);lg.connect(o.frequency);l.start(t);l.stop(t+dur+0.2)}})}
+function playPhrase(cls,t0,idx,sc,amp,pan,wet){const nd=(E('strings.note')|0)*60/curBpm/4;idx.forEach((i,k)=>bow(cls,t0+k*nd,sc[i],nd*0.95,amp*(k===0?1:0.85),pan,wet))}
+function stringPhrases(e,t,amp,pan,wet,seed){
+  const lat=e[1],a1=e[10],a2=e[11],s1=e[15],s2=e[16]; if(s1<0&&s2<0)return '';
+  const len=E('strings.phrase')|0,nd=(E('strings.note')|0)*60/curBpm/4,sp=E('strings.spread')*0.7,rp=((rootMidi%12)+12)%12,sh=E('strings.shift')|0;
+  const mk=(cls,al)=>{const sc=scaleList(STR[cls].lo+sh,STR[cls].hi+sh);return{cls,sc,start:Math.round(lat01(al!=null?al:lat)*(sc.length-1))}};
+  const rel=[0];for(let k=1;k<len;k++){const r=hash(seed+k*977);rel.push(rel[k-1]+1+(r<0.4?1:0)+(r>0.9?1:0))};
+  const shape=(P,sign)=>rel.map(r=>clamp(P.start+sign*r,0,P.sc.length-1));
+  const answer=(P)=>{const a=shape(P,1).reverse();const last=a[a.length-1];let best=last,bd=99;P.sc.forEach((m,i)=>{if(((m%12)+12)%12===rp&&Math.abs(i-last)<bd){bd=Math.abs(i-last);best=i}});a[a.length-1]=best;return a};
+  const A=s1>=0?mk(s1,a1):null;let c2=s2;if(A&&s2>=0&&s2===s1)c2=s1<3?s1+1:2;const B=s2>=0?mk(c2,a2):null;   // same family on both sides: the second side moves up one instrument
+  if(A&&B){
+    if(hash(seed+7)<E('strings.simul')){playPhrase(A.cls,t,shape(A,1),A.sc,amp,pan-sp,wet);playPhrase(B.cls,t,shape(B,-1),B.sc,amp,pan+sp,wet);return STR[A.cls].n+' + '+STR[B.cls].n+' together (mirrored)'}
+    playPhrase(A.cls,t,shape(A,1),A.sc,amp,pan-sp,wet);playPhrase(B.cls,t+len*nd,answer(B),B.sc,amp,pan+sp,wet);return STR[A.cls].n+' asks, '+STR[B.cls].n+' answers'}
+  if(A){playPhrase(A.cls,t,shape(A,1),A.sc,amp,pan-sp,wet);return STR[A.cls].n+' (alone)'}
+  playPhrase(B.cls,t,answer(B),B.sc,amp,pan+sp,wet);return STR[B.cls].n+' (alone)'}
+let wwTimes=[];
+function wood(t,midi,dur,amp,pan,wet){const g=out('wood',t,dur,pan,wet);const e=ctx.createGain(),d=Math.max(0.05,dur);e.gain.setValueAtTime(0.0001,t);e.gain.linearRampToValueAtTime(amp*1.6,t+0.008);e.gain.exponentialRampToValueAtTime(0.001,t+d);e.connect(g);
+  const f=mtof(midi),br=E('wood.bright'),cf=midi<52?520:midi<66?950:1500;
+  osc('sawtooth',f,t,d,filt('bandpass',cf*Math.pow(2,br-0.5),1.4,e));osc('triangle',f,t,d,filt('lowpass',Math.min(7000,f*(3+br*5)),0.7,e))}
+function woodwinds(e,t,amp,pan,wet,seed){
+  const lat=e[1],kind=e[3],art=e[4],tone=e[6];let N=e[17]|0;const real=N>0;if(!N)N=E('wood.demo')|0;if(!N||E('wood.level')<=0)return '';
+  const cap=E('wood.cap')|0,n=Math.min(N,cap),per=N/n;wwTimes=wwTimes.filter(x=>x>ctx.currentTime);if(wwTimes.length>260)return 'woodwind: skipped (too many pending notes)';
+  const dark=clamp(-tone/8,0,1),r=clamp(0.65*lat01(lat)+0.35*(1-dark),0,1),sh=E('wood.shift')|0,sc=scaleList(34+sh,93+sh);let i=Math.round(r*(sc.length-1)),dir=tone<0?-1:1;
+  const leapMax=1+Math.round(Math.min(1,Math.log1p(art)/Math.log(100))*2*E('wood.leap')),rate=[1,1,0.5,2,1,1,1,1,1][kind],sd=60/curBpm/4/rate,t0=t+E('wood.delay')*60/curBpm/4;
+  for(let k=0;k<n;k++){if(hash(seed+k*131)<0.3)dir=-dir;i+=dir*(1+Math.floor(hash(seed+k*17+5)*leapMax));
+    if(i<0){i=-i;dir=1}if(i>sc.length-1){i=2*(sc.length-1)-i;dir=-1}i=clamp(i,0,sc.length-1);
+    const tt=t0+k*sd;wood(tt,sc[i],sd*E('wood.len'),amp*(((k+1)%10===0)?1+E('wood.accent'):1),pan,wet);wwTimes.push(tt)}
+  return 'woodwind: '+(real?'':'DEMO ')+N+' persons -> '+n+' notes'+(per>1.01?' (x'+per.toFixed(0)+' each)':'')}
+function pizz(t,midi,amp,pan,wet){const g=out('weapons',t,0.5,pan,wet);const e=ctx.createGain();e.gain.setValueAtTime(amp*0.5,t);e.gain.exponentialRampToValueAtTime(0.001,t+0.35);
+  const f=filt('lowpass',600*Math.pow(2,E('weapons.pbright')*4),0.8,e);e.connect(g);osc('sawtooth',mtof(midi),t,0.4,f)}
+function missile(t,amp,pan,wet){const d=E('weapons.mlen');const g=out('weapons',t,d,pan,wet);const e=ctx.createGain();e.gain.setValueAtTime(0.0001,t);e.gain.linearRampToValueAtTime(amp*0.35,t+0.05);e.gain.exponentialRampToValueAtTime(0.001,t+d);e.connect(g);
+  const o=ctx.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(2200,t);o.frequency.exponentialRampToValueAtTime(180,t+d);const f=filt('lowpass',3000,1,e);o.connect(f);o.start(t);o.stop(t+d+0.1);
+  const bp=filt('bandpass',3000,2,e);bp.frequency.setValueAtTime(5000,t);bp.frequency.exponentialRampToValueAtTime(400,t+d);noise(t,d,bp)}
+function bassNote(t,midi,amp,pan,wet,kind){const dur=E('bass.beats')*60/curBpm,br=E('bass.bright');const g=out('bass',t,dur,pan*0.4,wet);const e=ctx.createGain();env(e,t,E('bass.attack'),dur,amp*0.55,0.6);const f=filt('lowpass',150*Math.pow(2,br*4),0.8,e);e.connect(g);
+  osc(kind===1?'sawtooth':'triangle',mtof(midi),t,dur,f,0);osc('sine',mtof(midi-12),t,dur,f,0)}
+function brass(t,midi,amp,pan,g_){const dur=E('sev.beats')*60/curBpm*(0.5+g_),br=E('sev.bright');const o=out('sev',t,dur,pan*0.5,0.4);const e=ctx.createGain();env(e,t,0.5,dur,amp*0.4,0.8);const f=filt('lowpass',200*Math.pow(2,br*4),0.7,e);e.connect(o);
+  const set=[[0,1,6],[0,7],[0,3,7]][E('sev.cluster')|0];set.forEach(i=>osc('sawtooth',mtof(midi+i),t,dur,f,(Math.random()-0.5)*14))}
+
+/* ---------- event firing ---------- */
+const TW=[1,0.6,0.3]; let curBpm=70;
+function fireEvent(e,t){
+  const [tm,lat,lon,kind,art,src,tone,tier,h1,h2,a1,a2,geo,pl]=e,seed=Math.floor(tm*1000)+kind*7919;
+  const conf=Math.min(1,Math.log1p(src)/Math.log1p(15))*(geo>=3?1:0.6); const amp=lerp(1,TW[tier],E('data.tier'))*(0.25+0.75*conf);
+  const wet=0.08+E('fx.unc')*0.6*(1-conf); const pan=clamp(lon/180,-1,1); const parts=[];
+  if(E('strings.level')>0){const p=stringPhrases(e,t,amp,pan,wet,seed);if(p)parts.push(p)}
+  switch(kind){
+   case 4: tomHit(t,mtof(rootMidi+12+(E('weapons.tune')|0)),E('weapons.tdecay'),amp*0.9,pan,wet);kick(t,E('weapons.drum')*amp);parts.push('timpani + bass drum');break;
+   case 5: missile(t,amp,pan,wet);parts.push('missile');break;
+   case 3: for(let j=0;j<E('weapons.burst');j++)pizz(t+j*(60/curBpm/4),pickScale(lat01(lat),72,96),amp*(1-j*0.12),pan,wet);parts.push('small-arms burst');break;
+   case 8: tomHit(t,E('weapons.tom'),0.2,amp*0.7,pan,wet);parts.push('tom');break;
+   case 2: bassNote(t,rootMidi-12+(tone<0?0:3),amp,pan,wet,0);parts.push('double bass');break;
+   case 1: bassNote(t,rootMidi-12,amp,pan,wet,1);parts.push('tuba');break;
+   case 7: tomHit(t,60,0.6,amp,pan,wet);kick(t,amp);parts.push('mass violence: big drum');break;
+   default: tomHit(t,90,0.3,amp*0.6,pan,wet);parts.push('tom (force)');}
+  if(kind===7||art>=E('sev.thresh')){brass(t,rootMidi-12,amp,pan,Math.min(1,Math.log1p(art)/Math.log1p(100)));parts.push('severity ('+art+' articles)')}
+  {const w=woodwinds(e,t,amp,pan,wet,seed);if(w)parts.push(w)}
+  vis.push({t,lat,lon,kind});visLog.push({t,txt:`<b>${hhmm(tm)}</b> ${DATA.places[pl]||''} · ${KINDS[kind]} → ${parts.join(' + ')}`});
+}
+function stepFire(idx,t){
+  const sub=idx%16,bpm=curBpm;
+  if(sub===0)kick(t,1.0); else if(sub===8)kick(t,E('pulse.beat3')); else if(sub===14&&Math.random()<E('pulse.ghost')*(bpm>70?1:0.4))kick(t,0.3);
+  // events
+  let list=pendC.filter(e=>kindOn[e[3]]&&e[5]>=E('data.minSrc')&&!(e[14]&&E('data.muteUS')));pendC=[];
+  list.sort((a,b)=>b[4]-a[4]);list=list.slice(0,E('data.maxPer'));list.forEach(e=>fireEvent(e,t));
+  // shaker
+  const inp=E('shaker.input')|0;let hit=0;
+  if(inp===0||inp===2)hit+=pendT.filter(e=>!(e[4]&&E('data.muteUS'))).length; if(inp===1||inp===2)hit+=list.length; if(inp===3)hit=1; pendT=[];
+  if(hit&&Math.random()<E('shaker.keep')){shaker(t,E('shaker.level')>0?(sub%4===0?1:0.55)*(0.4+0.6*E('shaker.accent')*(sub%4===0?1:0.4))*Math.min(1,0.4+hit*0.15):0)}
+}
+function schedule(){
+  if(!running)return; const look=ctx.currentTime+0.14;
+  while(nextT<look){
+    const dens=srcVal.density,f=E('pulse.follow');curBpm=lerp(E('pulse.bpmMin'),E('pulse.bpmMax'),dens*f+(1-f)*0.5);
+    const sd=60/curBpm/4, sw=(stepIdx%2)?E('pulse.swing')*sd:0; if(playing)stepFire(stepIdx,nextT+sw); else if(stepIdx%16===0)kick(nextT,0);
+    nextT+=sd;stepIdx++;}
+}
+let lastWall=0;
+function loop(ts){
+  requestAnimationFrame(loop); if(!DATA)return; const now=ts/1000,dt=Math.min(0.1,now-lastWall);lastWall=now;
+  if(running&&playing){
+    dataT+=dt*E('data.speed')/60;
+    if(dataT>=endT){if(E('data.loop'))jumpTo(E('data.start')); else {dataT=endT;playing=false;$('#play').textContent='PLAY'}}
+    while(ci<DATA.core.length&&DATA.core[ci][0]<=dataT){pendC.push(DATA.core[ci]);ci++}
+    while(ti<DATA.ticks.length&&DATA.ticks[ti][0]<=dataT){pendT.push(DATA.ticks[ti]);ti++}
+    if(pendC.length>40)pendC=pendC.slice(-40); if(pendT.length>60)pendT=pendT.slice(-60);
+  }
+  updateSources(now); computeEff(); if(running&&ctx.state==='running'&&now-lastCtl>0.05){lastCtl=now;
+    // drone root
+    const rs=E('drone.rootSrc')|0;let r=rootMidi;if(rs===0)r=31+Math.round(srcVal.latitude*10);else if(rs===1)r=31+Math.round(srcVal.density*10);else r=36;
+    rootMidi=r+(E('drone.root')|0);controlTick();}
+  draw(now);
+}
+
+/* ---------- drawing ---------- */
+const mapC=$('#map'),mctx=mapC.getContext('2d'),scC=$('#scope'),sctx=scC.getContext('2d');
+function fit(c){const r=c.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);if(c.width!==Math.round(r.width*d)){c.width=Math.round(r.width*d);c.height=Math.round(r.height*d)}return d}
+const dots=[];
+function draw(now){
+  const d=fit(mapC),W=mapC.width,H=mapC.height;mctx.clearRect(0,0,W,H);mctx.strokeStyle='#1d2530';mctx.lineWidth=1;mctx.fillStyle='#364250';mctx.font=(10*d)+'px monospace';
+  for(let lo=-180;lo<=180;lo+=30){const x=(lo+180)/360*W;mctx.beginPath();mctx.moveTo(x,0);mctx.lineTo(x,H);mctx.stroke()}
+  for(let la=-60;la<=80;la+=20){const y=(80-la)/140*H;mctx.beginPath();mctx.moveTo(0,y);mctx.lineTo(W,y);mctx.stroke();mctx.fillText(la+'°',3,y-2)}
+  if(ctx){while(vis.length&&vis[0].t<=ctx.currentTime){dots.push({...vis.shift(),born:now})}
+    while(visLog.length&&visLog[0].t<=ctx.currentTime){const l=visLog.shift();const el=$('#log');el.insertAdjacentHTML('afterbegin','<div>'+l.txt+'</div>');while(el.children.length>7)el.lastChild.remove()}}
+  for(let i=dots.length-1;i>=0;i--){const q=dots[i],a=now-q.born;if(a>9){dots.splice(i,1);continue}
+    const x=(q.lon+180)/360*W,y=(80-clamp(q.lat,-60,80))/140*H,c=KCOL[q.kind],r=(3+a*7)*d;
+    mctx.globalAlpha=Math.max(0,1-a/9);mctx.strokeStyle=c;mctx.lineWidth=1.2*d;mctx.beginPath();mctx.arc(x,y,r,0,7);mctx.stroke();mctx.fillStyle=c;mctx.beginPath();mctx.arc(x,y,2.5*d,0,7);mctx.fill();mctx.globalAlpha=1}
+  const d2=fit(scC);sctx.clearRect(0,0,scC.width,scC.height);
+  if(ctx&&fx.an){fx.an.getFloatTimeDomainData(fx.sbuf);sctx.strokeStyle='#8ac4d8';sctx.lineWidth=1.3*d2;sctx.beginPath();for(let i=0;i<fx.sbuf.length;i++){const x=i/fx.sbuf.length*scC.width,y=scC.height/2-fx.sbuf[i]*scC.height*0.45;i?sctx.lineTo(x,y):sctx.moveTo(x,y)}sctx.stroke();
+    DEV.forEach(dv=>{const b=devs[dv.id];if(!b)return;b.an.getFloatTimeDomainData(b.buf);let pk=0;for(let i=0;i<b.buf.length;i++)pk=Math.max(pk,Math.abs(b.buf[i]));const m=document.querySelector('#dev-'+dv.id+' .meter i');if(m)m.style.width=Math.min(100,pk*220)+'%'})}
+  $('#clk').textContent=hhmm(dataT)+':'+String(Math.floor((dataT%1)*60)).padStart(2,'0');
+  document.querySelectorAll('[data-src]').forEach(i=>i.style.width=Math.round((srcVal[i.dataset.src]||0)*100)+'%');
+  Object.keys(ui).forEach(k=>{const u=ui[k];if(u.eff&&mod[k].src!=='none'){u.eff.style.left=(clamp(toN(PD[k],eff[k]),0,1)*100)+'%';u.eff.style.display='block'}else if(u.eff)u.eff.style.display='none';
+    if(u.val&&mod[k].src!=='none')u.val.textContent=fmtVal(PD[k],eff[k])});
+}
+
+/* ---------- start ---------- */
+async function boot(){
+  buildRack();buildPresets();applyPresetNoAudio();
+  ['data.start','data.len'].forEach(k=>ui[k].rng.addEventListener('change',()=>{if(DATA)jumpTo(base['data.start'])}));
+  ui['fx.revSize'].rng.addEventListener('change',buildIR);
+  try{const r=await fetch('data.json');const j=await r.json();const sorted=[...j.density].sort((a,b)=>a-b),p90=sorted[Math.floor(sorted.length*0.9)]||1;
+    DATA={core:j.core,ticks:j.ticks,places:j.places,dens:j.density.map(x=>x/p90),tone:j.tone};
+    $('#status').textContent=`${DATA.core.length} events + ${DATA.ticks.length} texture events loaded. Press POWER ON.`;$('#status').style.color='var(--ok)';jumpTo(E('data.start'))}
+  catch(e){$('#status').textContent='data failed to load';$('#status').style.color='var(--bad)'}
+  requestAnimationFrame(loop);
+}
+function applyPresetNoAudio(){Object.entries(DEFMOD).forEach(([k,[s,a]])=>mod[k]={src:s,amt:a});syncUI()}
+$('#power').onclick=async()=>{if(!DATA)return;try{if(!ctx)initAudio();await ctx.resume();running=true;$('#power').textContent='POWER OFF';$('#power').classList.add('on');$('#play').disabled=false;
+  $('#power').onclick=async()=>{if(ctx.state==='running'){await ctx.suspend();running=false;$('#power').textContent='POWER ON';$('#power').classList.remove('on')}else{await ctx.resume();running=true;nextT=ctx.currentTime+0.1;$('#power').textContent='POWER OFF';$('#power').classList.add('on')}};
+  }catch(e){$('#status').textContent='audio could not start: '+e.message}};
+$('#play').onclick=()=>{playing=!playing;$('#play').textContent=playing?'PAUSE':'PLAY'};
+setInterval(()=>{if(running&&ctx&&ctx.state==='running')schedule()},25);
+boot();
+</script>
+</body>
+</html>

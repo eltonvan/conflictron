@@ -1,0 +1,45 @@
+{
+  "include_codes": [
+    "190",
+    "191",
+    "192",
+    "193",
+    "194",
+    "195",
+    "196",
+    "200",
+    "201",
+    "202",
+    "203",
+    "204"
+  ],
+  "geo_types_allowed": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "actor_types_any": [],
+  "min_sources": 1,
+  "merge_same_place_and_kind": true,
+  "exclude_actor_types": [
+    "COP",
+    "CRM",
+    "JUD",
+    "MED",
+    "LAB",
+    "BUS",
+    "EDU",
+    "ELI",
+    "LEG"
+  ],
+  "mute_countries": [
+    "US"
+  ],
+  "tier_weights": {
+    "high": 1.0,
+    "mid": 0.6,
+    "low": 0.25
+  }
+}
