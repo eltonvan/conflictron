@@ -5,21 +5,15 @@
 const http = require('http'), fs = require('fs'), path = require('path');
 const { chromium } = require('playwright-core');
 
-const ROOT = path.join(__dirname, '..', 'rack');
-const server = http.createServer((q, r) => {
-  const f = path.join(ROOT, q.url === '/' ? 'index.html' : q.url.split('?')[0]);
-  if (!f.startsWith(ROOT) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); }
-  r.writeHead(200, { 'content-type': f.endsWith('.json') ? 'application/json' : f.endsWith('.html') ? 'text/html' : 'text/plain' });
-  fs.createReadStream(f).pipe(r);
-});
+const serve = require('./lib/server.js');
+let server;
 
 let pass = 0, fail = 0;
 const ok = (c, m, extra) => { if (c) { pass++; console.log('  ok   ' + m); } else { fail++; console.log('  FAIL ' + m + (extra !== undefined ? '  -> ' + JSON.stringify(extra) : '')); } };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 (async () => {
-  await new Promise(r => server.listen(0, '127.0.0.1', r));
-  const url = 'http://127.0.0.1:' + server.address().port + '/';
+  const srv = await serve(); server = srv.server; const url = srv.url;
   const browser = await chromium.launch({ channel: 'chrome', headless: true,
     args: ['--autoplay-policy=no-user-gesture-required', '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] });
   const ctxB = await browser.newContext({ acceptDownloads: true, viewport: { width: 1440, height: 900 } });
