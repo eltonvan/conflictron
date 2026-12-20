@@ -9,7 +9,7 @@ const R = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'r
 const mod = p => import(path.join(R, p));
 
 const PURE = ['core/util.js', 'core/params.js', 'core/registry.js', 'core/modulation.js', 'core/presets.js', 'core/state.js', 'core/hooks.js',
-  'audio/scale.js', 'data/feeds.js', 'data/kinds.js', 'play/notes.js', 'play/yin.js', 'play/wav.js', 'play/zip.js'];
+  'audio/scale.js', 'data/feeds.js', 'data/kinds.js', 'data/ladder.js', 'play/notes.js', 'play/yin.js', 'play/wav.js', 'play/zip.js'];
 
 test('pure modules touch neither the DOM nor the audio API', () => {
   for (const f of PURE) {
@@ -107,4 +107,19 @@ test('feeds: bsearch and updateSources on synthetic events', async () => {
   assert.ok(state.srcVal.casualties > 0 && state.srcVal.casualties <= 1); assert.equal(state.srcVal.density, 0.4);
   assert.ok(state.srcVal.darkness >= 0 && state.srcVal.darkness <= 1); assert.ok(state.srcVal.latitude >= 0 && state.srcVal.latitude <= 1);
   state.DATA = null;
+});
+
+test('hope ladder: V, smoothing, step hysteresis, seeded picks, manifest grouping', async () => {
+  const L = await mod('data/ladder.js');
+  assert.equal(L.hopeV(1, 0), 0); assert.equal(L.hopeV(0, 1), 1); assert.ok(Math.abs(L.hopeV(0.5, 0.5) - 0.5) < 1e-9); assert.ok(Math.abs(L.hopeV(0, 0) - 0.6) < 1e-9);
+  assert.equal(L.hopeV(5, -3), 0.4 * 0 + 0.6 * 0);                                            // inputs are clamped
+  assert.ok(Math.abs(L.smooth(0, 1, 20, 20) - (1 - Math.exp(-1))) < 1e-9); assert.equal(L.smooth(0.3, 0.3, 5, 20), 0.3);
+  assert.equal(L.stepFor(0, null), 0); assert.equal(L.stepFor(1, null), 8); assert.equal(L.stepFor(0.5, null), 4);
+  assert.equal(L.stepFor(0.5625, 4), 4);                                                       // 4.5 is within 0.7 of step 4: stay
+  assert.equal(L.stepFor(0.7, 4), 6);                                                          // 5.6 is further away: move
+  const a = L.mulberry32(7), b = L.mulberry32(7), c = L.mulberry32(8);
+  const sa = [a(), a(), a()], sb = [b(), b(), b()]; assert.deepEqual(sa, sb); assert.notDeepEqual(sa, [c(), c(), c()]); assert.ok(sa.every(x => x >= 0 && x < 1));
+  const by = L.groupBySteps({ images: [{ step: 0, file: 'step_0/00.jpg' }, { step: 2, file: 'step_2/00.jpg' }, { step: 2, file: 'step_2/01.jpg' }, { step: 99, file: 'x' }] });
+  assert.equal(by.length, 9); assert.deepEqual(by[2], ['step_2/00.jpg', 'step_2/01.jpg']); assert.deepEqual(L.groupBySteps(null)[0], []);
+  assert.equal(L.nearestWithImages(by, 1), 0); assert.equal(L.nearestWithImages(by, 2), 2); assert.equal(L.nearestWithImages(by, 8), 2); assert.equal(L.nearestWithImages([[], []], 0), -1);
 });

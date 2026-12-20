@@ -30,7 +30,7 @@ The PLAY tab next to RACK. Your bass sets the harmony, calms the dire voices and
 - **Feeds** you can put under any knob's `mod`: bassLevel, bassPitch, bassOnset, hope, padX, padY.
 - **Sequencer:** arm lanes with R on a lane (CH1, CH2, MASTER, CONTROL), press the red button. Locked tempo while recording, optional count-in, click and punch. The CONTROL lane records every knob, modulation and routing change with the data time, plus pad hits, and replays them against the data. Clips can be moved, trimmed, muted and looped. SAVE TAKE writes `session.json` and 32-bit float WAVs to a folder you choose once (use `takes/`, git-ignored), or downloads a zip.
 
-**Tests.** `cd tests && npm install && npm run unit` (pure modules, Node only), `npm run lint` (undefined names, missing imports), `npm run baseline` (registry, feeds and per-device offline renders compared with `baseline.json`), `npm test` (Play Rack): headless Chrome with a fake audio device, serves the rack itself, needs `rack/data.json` (58 checks: tracker accuracy, hope and harmony, record/replay, pads). Not yet tested with the real UMC22.
+**Tests.** `cd tests && npm install && npm run unit` (pure modules, Node only), `npm run lint` (undefined names, missing imports), `npm run baseline` (registry, feeds and per-device offline renders compared with `baseline.json`), `npm test` (Play Rack): headless Chrome with a fake audio device, serves the rack itself, needs `rack/data.json` (70 checks: tracker accuracy, hope and harmony, record/replay, pads). Not yet tested with the real UMC22.
 
 ## Code structure (rack/js, plain ES modules, no build)
 `index.html` loads `js/main.js` as a module. Nothing is bundled; change a file and reload (serve over http, see below).
@@ -58,7 +58,7 @@ Rules that keep it working: mutable top-level values live in `core/state.js` (`s
 | `filter_gdelt.py`, `filter.json` | Filters a daily file to sonification items (mute US, tiers, merging) |
 | `update_day.py` | Download + casualty counts + pack for one day, in one command |
 | `pack_data.py` | Packs a day into `rack/data.json` |
-| `tools/serve.py` | The local server of the VS Code task (static files, no browser caching, so edited modules reload) |
+| `tools/serve.py` | The local server of the VS Code task: static files of the repo (rack at `/rack/`, never `.env`, `data/`, `takes/`), no browser caching, so edited modules reload |
 | `fetch_gkg_counts.py` | Gets casualty counts per article from GDELT GKG |
 | `render_v2.py` | Offline render of one 30-min slot to wav (same sound idea as the rack) |
 | `adsb_poll.py` | Polls adsb.lol military aircraft once a minute (for the later aircraft layer) |
@@ -71,7 +71,7 @@ Rules that keep it working: mutable top-level values live in `core/state.js` (`s
 | `out/` | Generated audio and tables (git-ignored) |
 
 ## Run the rack
-Task **Rack: serve on http://localhost:8000**, then open that address in Chrome. Opening `index.html` as a file will not work: the page fetches `data.json`, which needs a server.
+Task **Rack: serve on http://localhost:8000** (it runs `python3 tools/serve.py`, which serves the whole repo so the page can load the ladder pictures from `assets/`), then open that address in Chrome (it forwards to `/rack/`). Opening `index.html` as a file will not work: the page fetches `data.json`, which needs a server.
 Press POWER ON (browsers need a click before audio). Then:
 - **DATA IN:** `speed` replays the day (30x default; 1x is real time), window start/length pick the part of the day, kind chips switch event types, US is muted by default.
 - Every knob has a small `mod` button: pick a data feed (density, darkness, latitude, attention, rate, casualties, 2 LFOs) and an amount to move that knob with the data. The white dot is the live value.

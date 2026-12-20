@@ -12,7 +12,7 @@ export const FACE={data:'#5d4a1f',mod:'#4f4a2a',drone:'#1d3566',pulse:'#561a1d',
 
 export const ACC={data:'#f0c15a',mod:'#e5d27a',drone:'#8ec1ff',pulse:'#ff8d84',shaker:'#fff1cf',strings:'#f0b27a',wood:'#8fe0ae',weapons:'#ffb08a',bass:'#c9a3f2',sev:'#ffb347',fx:'#7fe3e8',in1:'#ff9a3c',in2:'#ff9a3c',bassPlay:'#ff9a3c',pad:'#ffb347',keys:'#ffd9a0',play:'#ff9a3c',route:'#ff9a3c',hope:'#ffb86b',seq:'#ff9a3c'};
 
-export const SECT={data:'INPUT',drone:'VOICES',fx:'OUTPUT',play:'AUDIO IN',in1:'STRIPS',pad:'INSTRUMENTS',route:'ROUTING',hope:'HOPE',seq:'SEQUENCER'};
+export const SECT={data:'INPUT',drone:'VOICES',fx:'OUTPUT',play:'AUDIO IN',in1:'STRIPS',keys:'INSTRUMENTS',route:'ROUTING',hope:'HOPE',seq:'SEQUENCER'};
 
 export function buildRack(){
   DEV.forEach(d=>{

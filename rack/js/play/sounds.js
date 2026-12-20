@@ -11,8 +11,14 @@ import { state } from '../core/state.js';
 import { clamp } from '../core/util.js';
 import { E } from '../core/registry.js';
 import { voice } from './pads.js';
+import { STR, bow } from '../devices/strings.js';
+import { tomHit } from '../devices/weapons.js';
+import { kick } from '../devices/pulse.js';
+import { swell, brass } from '../devices/severity.js';
+import { wood } from '../devices/woodwind.js';
 
-export const PATCHES = ['tone', 'bird', 'waves', 'rain', 'chimes'];
+export const PATCHES = ['tone', 'bird', 'waves', 'rain', 'chimes', 'army', 'dread', 'drums', 'brass', 'woods'];
+export const HOPEFUL = 5;                                       // patches 0..4 are the hopeful group, 5.. the conflict group
 export const R = (a, b) => a + Math.random() * (b - a);
 export const active = { waves: 0, rain: 0 };                        // a cap, so mashing the keys cannot pile up hundreds of nodes
 export const claim = (k, max, secs) => { if (active[k] >= max) return false; active[k]++; setTimeout(() => active[k]--, secs * 1000); return true; };
@@ -70,6 +76,35 @@ export function chimes(midi, vel, t) {
   });
 }
 
+/* ---- conflict sounds: the same voices the data plays, here under your fingers. They use the settings of their own device
+   (strings level and attack, weapons tune, severity brightness, ...) and go through that device's bus; keys.level scales them. ---- */
+export const lvl = () => E('keys.level') / 0.8;
+export const foldInto = (m, lo, hi) => { while (m < lo) m += 12; while (m > hi) m -= 12; return m; };
+export const activeC = { dread: 0 };
+
+/* army: a string section. The key picks the instrument as in the data: double bass, cello, viola, violin from low to high */
+export function army(midi, vel, t) {
+  const cls = midi < 48 ? 0 : midi < 60 ? 1 : midi < 72 ? 2 : 3, m = foldInto(midi, STR[cls].lo, STR[cls].hi), dur = 1.6 + vel * 1.4;
+  bow(cls, t, m, dur, 0.5 * vel * lvl(), -0.3, 0.45);
+  bow(cls, t + 0.015, m, dur, 0.4 * vel * lvl(), 0.3, 0.45);                                            // two players: the section
+  if (m - 12 >= STR[cls].lo) bow(cls, t + 0.03, m - 12, dur, 0.3 * vel * lvl(), 0, 0.45);               // and the octave below
+}
+/* dread: a slow brass swell on the key's note with a semitone above it (the phrygian second), very low */
+export function dread(midi, vel, t) {
+  if (activeC.dread >= 2) return; activeC.dread++; setTimeout(() => activeC.dread--, 8000);
+  const m = foldInto(midi, 28, 46);
+  swell(t, m, 0.6 * vel * lvl(), 0, 2000); swell(t + 0.05, m + 1, 0.35 * vel * lvl(), 0, 1200);
+}
+/* drums: artillery. Timpani on the key's pitch, a bass drum under it for hard hits */
+export function drums(midi, vel, t) {
+  const f = 440 * Math.pow(2, (foldInto(midi, 36, 60) - 12 - 69) / 12);
+  tomHit(t, f, 0.7 + vel * 0.9, 0.6 * vel * lvl(), 0, 0.5); if (vel > 0.65) kick(t, 0.6 * vel * lvl());
+}
+/* brass: one brass note (the mass-violence voice), key folded to the brass range */
+export function brassKey(midi, vel, t) { brass(t, foldInto(midi, 34, 58), 0.45 * vel * lvl(), 0, vel); }
+/* woods: a staccato woodwind note, as for one person killed (the key's own pitch) */
+export function woods(midi, vel, t) { wood(t, foldInto(midi, 46, 84), 0.3, 0.7 * vel * lvl(), R(-0.3, 0.3), 0.4); }
+
 /* the voice of one key press, by the selected patch */
 export function keysVoice(midi, vel, t) {
   switch (E('keys.patch') | 0) {
@@ -77,6 +112,11 @@ export function keysVoice(midi, vel, t) {
     case 2: return waves(midi, vel, t);
     case 3: return rain(midi, vel, t);
     case 4: return chimes(midi, vel, t);
+    case 5: return army(midi, vel, t);
+    case 6: return dread(midi, vel, t);
+    case 7: return drums(midi, vel, t);
+    case 8: return brassKey(midi, vel, t);
+    case 9: return woods(midi, vel, t);
     default: return voice('keys', midi, vel, t);
   }
 }

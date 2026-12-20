@@ -9,7 +9,7 @@ import { clamp, esc } from '../core/util.js';
 import { mtofP, noteName, scaleNotes } from './notes.js';
 import { T, curPos, sess } from './sequencer.js';
 import { A, RP, say } from './shared.js';
-import { PATCHES, keysVoice } from './sounds.js';
+import { HOPEFUL, PATCHES, keysVoice } from './sounds.js';
 import { fireChange } from '../ui/controls.js';
 import { $, dh } from '../ui/dom.js';
 /* @end-auto-imports */
@@ -75,7 +75,7 @@ export function buildInstruments(){
   KEYS.el=keys;keys.forEach(b=>{b.onpointerdown=e=>{e.preventDefault();keyHit(48+(+b.dataset.m),E('keys.vel'))}});
   const row=document.createElement('div');row.className='pr-row';row.innerHTML='<i id="pr-midiled" class="midiled" title="MIDI signal: grey = no device, amber = device connected, green flash = a message arrived" aria-hidden="true"></i><button id="pr-midi" type="button">ENABLE MIDI</button><select id="pr-midisel" aria-label="MIDI input device" hidden></select><span class="pr-vel" title="velocity of the last note" aria-hidden="true"><i id="pr-midivel"></i></span><span id="pr-midistat" class="pr-stat" role="status">Optional: play it from a hardware MIDI keyboard (note-on only; voices decay on their own).</span>';
   const pr=document.createElement('div');pr.className='pr-row kpatch';pr.setAttribute('role','group');pr.setAttribute('aria-label','Keyboard sound');
-  pr.innerHTML='<span>SOUND</span>'+PATCHES.map((n,i)=>`<button type="button" data-p="${i}" aria-pressed="${i===0}">${n.toUpperCase()}</button>`).join('');
+  pr.innerHTML='<span>SOUND</span>'+PATCHES.map((n,i)=>`${i===HOPEFUL?'<span class="kp-sep" aria-hidden="true">|</span>':''}<button type="button" data-p="${i}" class="${i>=HOPEFUL?'conf':''}" aria-pressed="${i===0}">${n.toUpperCase()}</button>`).join('');
   pr.onclick=e=>{const b=e.target.closest('button[data-p]');if(!b)return;const u=ui['keys.patch'];u.sel.value=b.dataset.p;u.sel.dispatchEvent(new Event('change'));u.sel.dispatchEvent(new Event('input'));paintPatch()};
   kd.querySelector('.dh').after(row,pr,kb);$('#pr-midi').onclick=enableMidi;
 }

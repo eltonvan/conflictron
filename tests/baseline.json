@@ -1,7 +1,7 @@
 {
  "registry": {
-  "hash": "aa613316e1181d65",
-  "devices": "data:8 mod:3 drone:10 pulse:11 shaker:6 strings:13 wood:11 weapons:8 bass:4 sev:7 fx:8 in1:10 in2:10 bassPlay:1 pad:7 keys:4 play:4 route:10 hope:14 seq:9"
+  "hash": "2607b0c44ff8c5f9",
+  "devices": "data:8 mod:3 drone:10 pulse:11 shaker:6 strings:13 wood:11 weapons:8 bass:4 sev:7 fx:8 keys:4 pad:7 in1:10 in2:10 bassPlay:1 play:4 route:10 hope:14 seq:9"
  },
  "feeds": {
   "400": {
@@ -71,7 +71,7 @@
  },
  "ui": {
   "rack": "sec dev-data dev-mod sec dev-drone dev-pulse dev-shaker dev-strings dev-wood dev-weapons dev-bass dev-sev sec dev-fx",
-  "play": "sec dev-in1 dev-in2 dev-bassPlay sec dev-pad dev-keys sec dev-play sec dev-route sec dev-hope sec dev-seq",
+  "play": "sec dev-keys dev-pad sec dev-in1 dev-in2 dev-bassPlay sec dev-play sec dev-route sec dev-hope sec dev-seq",
   "knobs": 114,
   "faders": 13,
   "selects": 15,

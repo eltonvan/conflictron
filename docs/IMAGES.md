@@ -1,7 +1,7 @@
 # Hope-ladder images (video screen)
 
 Generated, not photographed: abstract, symbolic pictures with no people, no violence and no real places or events. They are
-only a backdrop for the screen; the data motifs are drawn over them by the renderer (stage B3, not built yet).
+only a backdrop for the video screen (source IMAGES, see docs/SOUND_MAPPING.md): the waveform and faint data motifs are drawn over them.
 
 ## Ladder
 `prompts/ladder.json` defines 9 steps. `step_0` is the darkest, `step_8` the most hopeful: void, ash, cold, rubble-dust, thaw,

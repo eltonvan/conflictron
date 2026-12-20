@@ -1,6 +1,24 @@
 /* @auto-imports */
 import { DEV, L, dev } from '../core/registry.js';
 /* @end-auto-imports */
+/* the MIDI keyboard is first on the Play tab */
+dev('keys','MIDI KEYBOARD','#ff9a3c',[
+ ['level','level',0,1.5,0.8],
+ ['oct','octave',-2,2,0,{step:1}],
+ ['vel','click velocity',0.1,1,0.8],
+ ['patch','sound',0,9,0,{sel:['tone','bird','waves','rain','chimes','army','dread','drums','brass','woods']}],
+],'Two octaves, played with the mouse or touch, and from a hardware MIDI keyboard (ENABLE MIDI). Pick a sound with the buttons. Hopeful: tone (the pad voice, X / Y of the pad shape it), bird, waves, rain, chimes. Conflict: army (strings), dread (low brass swell), drums (artillery), brass, woods (woodwind), played by the data voices with their own settings. Hits are recorded in the CONTROL lane.');
+
+dev('pad','CLICK PAD','#ff9a3c',[
+ ['level','level',0,1.5,0.8],
+ ['mode','pad mode',0,2,0,{sel:['notes (scale)','chords (scale)','samples (later)']}],
+ ['oct','octave',-2,2,0,{step:1}],
+ ['bump','H bump per hit',0,0.2,0.05],
+ ['rev','reverb send',0,1,0.3],
+ ['x','X: brightness',0,1,0.5],
+ ['y','Y: decay',0,1,0.4],
+],'4x4 pads, also on the keys 1 2 3 4 / Q W E R / A S D F / Z X C V (bottom-left is the lowest). Notes and chords come from the current scale object, so they follow the root and mode the data and your bass set. Each hit raises H a little. X and Y are also feeds (padX, padY) and are recorded in the CONTROL lane, with the hits.');
+
 export const strip=ch=>[
  ['level','level',0,1.5,0.9],
  ['src','source',0,2,0,{sel:['hardware input','test synth','wav file']}],
@@ -22,22 +40,7 @@ dev('bassPlay','BASS PLAY MIX','#ff9a3c',[
  ['level','level',0,1.5,0.9],
 ],'Own channel: both strips and the sequencer playback sum here, then go to the master (not through the data voices).');
 
-dev('pad','CLICK PAD','#ff9a3c',[
- ['level','level',0,1.5,0.8],
- ['mode','pad mode',0,2,0,{sel:['notes (scale)','chords (scale)','samples (later)']}],
- ['oct','octave',-2,2,0,{step:1}],
- ['bump','H bump per hit',0,0.2,0.05],
- ['rev','reverb send',0,1,0.3],
- ['x','X: brightness',0,1,0.5],
- ['y','Y: decay',0,1,0.4],
-],'4x4 pads, also on the keys 1 2 3 4 / Q W E R / A S D F / Z X C V (bottom-left is the lowest). Notes and chords come from the current scale object, so they follow the root and mode the data and your bass set. Each hit raises H a little. X and Y are also feeds (padX, padY) and are recorded in the CONTROL lane, with the hits.');
 
-dev('keys','MIDI KEYBOARD','#ff9a3c',[
- ['level','level',0,1.5,0.8],
- ['oct','octave',-2,2,0,{step:1}],
- ['vel','click velocity',0.1,1,0.8],
- ['patch','sound',0,4,0,{sel:['tone','bird','waves','rain','chimes']}],
-],'Two octaves, played with the mouse or touch, and from a hardware MIDI keyboard (ENABLE MIDI). Pick a sound with the buttons: tone (the pad voice, X / Y of the pad shape it), bird, waves, rain, chimes. Hits are recorded in the CONTROL lane.');
 
 dev('play','INPUT / MONITOR','#ff9a3c',[
  ['direct',"I use the interface's Direct Monitor",0,1,1,{tog:1}],

@@ -161,4 +161,26 @@ Added on request (not a data-to-sound mapping: no data feed is involved; the exi
 | rain | A soft band-passed noise bed (2.2-5.7 kHz) plus random drops (short falling sine blips 1.5-4.2 kHz) for `2.5 + 3.5*velocity` s. Higher keys give lighter, brighter, denser rain: `light = clamp((midi-36)/48, 0, 1)`, 22 to 62 drops per second. At most 3 at once |
 | chimes | A bell: sine partials at 1, 2.76, 5.4 and 8.93 times the pitch (one octave above the key), decaying faster the higher the partial, ringing 1.5 to 3 s |
 
-Peaks measured on the `keys` bus with 3 notes at velocity 0.9: tone 0.42, bird 0.29, waves 0.35, rain 0.15, chimes 0.24. Open: whether these should be tied to the data later (for example rain brighter with the latitude feed), and whether the pads should get the same patches. Both are design questions for the chat.
+**Conflict group** (patches 5 to 9, red buttons): the data's own voices under your fingers. They are played by their own devices, so their level, attack, brightness and tune settings apply, and they go through that device's bus (strings, sev, weapons, wood); `keys.level` scales them (relative to its default 0.8) and the keys meter does not show them.
+
+| Patch | What a key press does |
+|---|---|
+| army | A string section on the key: the instrument follows the pitch as for the data (below C3 double bass, below C4 cello, below C5 viola, above that violin), the note folded into that instrument's range, 1.6 to 3 s. Two players (panned left and right, 15 ms apart) and the octave below |
+| dread | A long low brass swell (the cumulative-count voice, length from `sev.cumMin..cumMax`) on the key folded into MIDI 28..46, plus a second swell a semitone above it (the phrygian second). At most 2 at once |
+| drums | Artillery: a timpani hit on the key's pitch (one octave down, folded into 36..60), decay 0.7 to 1.6 s with velocity, and the bass drum under it above velocity 0.65 |
+| brass | One brass note (the mass-violence voice), key folded into MIDI 34..58, length from `sev.beats` and velocity |
+| woods | One staccato woodwind note (as for one person killed), the key folded into MIDI 46..84. Quiet at the default `wood.level` 0.12 |
+
+Peaks measured on the bus of each sound with 3 notes at velocity 0.9: tone 0.55, bird 0.36, waves 0.29, rain 0.14, chimes 0.33, army 0.41, dread 0.19, drums 0.52, brass 0.57, woods 0.27 (these peaks are before the master chain).
+
+Device order: the MIDI KEYBOARD is now the first device on the PLAY tab, followed by the click pad (section INSTRUMENTS), then the strips. This changes the registry order, so presets and the CONTROL lane keep working (they use keys), but the registry hash in `tests/baseline.json` was updated. Open: whether these should be tied to the data later (for example rain brighter with the latitude feed), and whether the pads should get the same patches. Both are design questions for the chat.
+
+
+## Video screen: IMAGES source (hope ladder)
+New default source of the video screen (`rack/js/ui/ladder.js`, pure logic in `rack/js/data/ladder.js`); SCOPE, TEST and OFF remain. The pictures are `assets/ladder/step_0..8` made by `tools/gen_images.py` (docs/IMAGES.md). They are the background; the audio waveform of the master is drawn on top (dark outline plus cyan line), so it is always visible. Without pictures the background is a plain grey gradient.
+
+- **V (interim formula, not final):** `V = clamp(0.6*(1 - darkness) + 0.4*H)`, `darkness` = the data feed (negative average tone of the recent events), `H` = the Play Rack hope value. V is smoothed with a 20 s time constant. The ladder step is `round(V*8)` and only changes when V has moved more than 0.7 steps away from the current one. So the data alone keeps the screen between ash and dawn (darkness 0.23..0.79 on 2026-12-19 gives V 0.46..0.14), and playing (H up) lifts it toward the open sky. The chat's formula `V = 0.6*(1-T) + 0.4*B` needs the playing analysis (tension T, brightness B) of Part A; when that exists the inputs change, the rest stays.
+- **Pictures:** a random picture of the current step (seeded random, `mulberry32`, seed 20261220 until the session seed exists), never the same twice in a row; new one every 12 to 20 s or when the step changes. Transition 3 s, chosen at random: crossfade, left-to-right wipe, or noise dissolve (blocks). Each picture zooms and pans slowly (1.04 to 1.14 over 40 s, direction random).
+- **Data motifs, faint:** latitude feed -> colour temperature (soft-light tint from warm orange at 0 to cool blue at 1, alpha 0.35); density feed -> up to 36 drifting white specks; each recent event (first 8 s) -> a thin expanding ring at its place on the equirectangular map, alpha 0.30 fading out. Film grain (overlay, alpha 0.16) and a vignette.
+- Runs under the screen's 30 fps cap and pauses when the screen is collapsed or the tab is hidden. Pictures load lazily, one at a time.
+- Serving: the page loads `../assets/ladder/`, so the server must serve the repo folder: `tools/serve.py` does (rack at `/rack/`, `/` redirects there; `.env`, `data/`, `takes/`, `.git`, `tests/` are never served).

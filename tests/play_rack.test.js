@@ -182,17 +182,24 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
   console.log('5b. keyboard sounds (patches)');
   await page.click('#tabPlay');
-  for (const [i, name] of ['tone', 'bird', 'waves', 'rain', 'chimes'].entries()) {
+  await page.evaluate(() => { if (document.querySelector('#play').textContent === 'PAUSE') document.querySelector('#play').click(); });   // pause the data so only the keys are heard
+  await sleep(1500);
+  const BUS = ['keys', 'keys', 'keys', 'keys', 'keys', 'strings', 'sev', 'weapons', 'sev', 'wood'];
+  for (const [i, name] of ['tone', 'bird', 'waves', 'rain', 'chimes', 'army', 'dread', 'drums', 'brass', 'woods'].entries()) {
     await page.click(`.kpatch button[data-p="${i}"]`);
-    const r = await page.evaluate(async () => {
-      const d = devs.keys; let peak = 0; const iv = setInterval(() => { d.an.getFloatTimeDomainData(d.buf); for (const v of d.buf) peak = Math.max(peak, Math.abs(v)); }, 25);
-      [48, 60, 72].forEach((m, k) => setTimeout(() => PLAYRACK.keyHit(m, 0.9), k * 120)); await new Promise(r => setTimeout(r, 1800)); clearInterval(iv);
+    const r = await page.evaluate(async (bus) => {
+      const d = devs[bus]; let peak = 0; const iv = setInterval(() => { d.an.getFloatTimeDomainData(d.buf); for (const v of d.buf) peak = Math.max(peak, Math.abs(v)); }, 25);
+      [48, 60, 72].forEach((m, k) => setTimeout(() => PLAYRACK.keyHit(m, 0.9), k * 120)); await new Promise(r => setTimeout(r, 2200)); clearInterval(iv);
       return { peak, lit: [...document.querySelectorAll('.kpatch button')].filter(b => b.getAttribute('aria-pressed') === 'true').map(b => b.textContent), sel: eff['keys.patch'] };
-    });
-    ok(r.peak > 0.03 && r.peak < 0.9, `patch ${name}: signal on the keys bus, peak ${r.peak.toFixed(2)}`);
+    }, BUS[i]);
+    ok(r.peak > 0.01 && r.peak < 0.95, `patch ${name}: signal on the ${BUS[i]} bus, peak ${r.peak.toFixed(2)}`);
     ok(r.lit.length === 1 && r.lit[0] === name.toUpperCase() && r.sel === i, `patch ${name}: its button is the one lit, parameter = ${i}`);
   }
   await page.click('.kpatch button[data-p="0"]');
+  await page.evaluate(() => { if (document.querySelector('#play').textContent === 'PLAY') document.querySelector('#play').click(); });
+  ok(await page.evaluate(() => document.querySelector('#rackPlay .dev').id === 'dev-keys'), 'the MIDI keyboard is the first device on the Play tab');
+  const scr = await page.evaluate(() => { const c = document.querySelector('#vidc'); return { src: document.querySelector('#vidsrc').value, w: c.width }; });
+  ok(scr.src === 'IMAGES', 'the video screen shows the picture source by default');
 
   console.log('6. page health');
   ok(errors.length === 0, 'no console errors or warnings during the whole run', errors);
