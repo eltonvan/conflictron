@@ -1,0 +1,17 @@
+/* ---- sequencer column ---- */
+.seq{position:relative;background:linear-gradient(#171b21,#0e1014);border-right:1px solid #000;box-shadow:inset -1px 0 0 #ffffff10;min-height:0;display:flex;flex-direction:column;min-width:0;overflow:hidden}
+.sh{display:flex;align-items:center;gap:6px;padding:7px 10px;background:linear-gradient(#0004,#0002);border-bottom:1px solid #000}
+.sh b{font:700 11px/1 ui-sans-serif,system-ui,sans-serif;letter-spacing:.22em;color:#e9d8b4}
+.sh .sp{flex:1}
+.sbody{padding:8px 10px;overflow:auto;min-height:0;flex:1}
+.trn{display:flex;gap:4px;margin-bottom:8px}
+.trn .hb{padding:3px 8px;font-size:13px;line-height:1}
+.sgrid{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 6px}
+.lh{height:22px}
+.lane{height:34px;display:flex;align-items:center;gap:3px;border-top:1px solid #0008;font:700 10px ui-sans-serif,system-ui,sans-serif;letter-spacing:.1em;color:#d6c9ab}
+.lane span{width:60px;white-space:nowrap}
+.lane button{width:20px;height:18px;padding:0;font:700 10px ui-sans-serif,system-ui,sans-serif;background:#222831;color:#9aa3af;border:1px solid #000;border-radius:3px;cursor:pointer}
+.lane button[aria-pressed=true].m{background:#e0605a;color:#fff}.lane button[aria-pressed=true].s{background:#e8c23d;color:#111}.lane button[aria-pressed=true].r{background:#ff3b3b;color:#fff}
+#tl{height:158px;width:100%;background:#0a0c10;border-radius:3px;box-shadow:inset 0 2px 6px #000;cursor:zoom-in}
+.snote{margin:8px 0 0;color:#7f8896;font:10px/1.4 ui-sans-serif,system-ui,sans-serif}
+

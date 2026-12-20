@@ -1,0 +1,11 @@
+/* usage: node cmpshot.js OLD_ROOT NEW_ROOT  : screenshots of both (old twice, to learn which pixels are animated), reports differences outside the animated pixels */
+const { chromium } = require('playwright-core'); const http=require('http'),fs=require('fs'),path=require('path');const {PNG}=require('pngjs');const pm=require('pixelmatch');
+function srv(root){const s=http.createServer((q,r)=>{const f=path.join(root,q.url==='/'?'index.html':q.url.split('?')[0]);if(!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':{'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json'}[path.extname(f)]||'text/plain','cache-control':'no-store'});fs.createReadStream(f).pipe(r)});return new Promise(res=>s.listen(0,'127.0.0.1',()=>res({s,url:'http://127.0.0.1:'+s.address().port+'/'})))}
+async function shot(b,url,tab){const p=await b.newPage({viewport:{width:1440,height:900}});await p.goto(url,{waitUntil:'networkidle'});await p.waitForFunction(()=>/loaded/.test(document.querySelector('#status').textContent));
+  if(tab==='play')await p.click('#tabPlay');await p.addStyleTag({content:'*{animation:none!important;transition:none!important;caret-color:transparent!important}'});await p.waitForTimeout(500);const buf=await p.screenshot();await p.close();return PNG.sync.read(buf)}
+(async()=>{const b=await chromium.launch({channel:'chrome',headless:true});const A=await srv(process.argv[2]),N=await srv(process.argv[3]);let bad=0;
+for(const tab of ['rack','play']){const o1=await shot(b,A.url,tab),o2=await shot(b,A.url,tab),n=await shot(b,N.url,tab);const {width:w,height:h}=o1;
+ const mask=new Uint8Array(w*h);let noise=0;for(let i=0;i<w*h;i++){const k=i*4;if(o1.data[k]!==o2.data[k]||o1.data[k+1]!==o2.data[k+1]||o1.data[k+2]!==o2.data[k+2]){mask[i]=1;noise++}}
+ let diff=0;for(let i=0;i<w*h;i++){const k=i*4;if(!mask[i]&&(o1.data[k]!==n.data[k]||o1.data[k+1]!==n.data[k+1]||o1.data[k+2]!==n.data[k+2]))diff++}
+ console.log(tab,'animated pixels (old vs old):',noise,'| pixels that differ outside them (old vs new, noise allowed up to 300):',diff);if(diff>300)bad++}
+console.log(bad?'LOOK DIFFERS':'LOOK IDENTICAL');await b.close();A.s.close();N.s.close();process.exit(bad)})();

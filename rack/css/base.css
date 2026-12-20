@@ -1,0 +1,11 @@
+:root{--bg:#0d0f12;--panel:#161a20;--panel2:#1d222a;--line:#2a313b;--ink:#d8dee6;--dim:#7d8896;--acc:#e8a33d;--ok:#5fbf8a;--bad:#e0605a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.35 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+:root{--rail:28px;--sw:clamp(280px,22%,460px);--hdr:84px;--face:#333;--c:#e8a33d;--txt:#efe9db;--txt2:#b9b2a2;--led:#ffb347}
+html,body{height:100%}
+body{overflow:hidden;background:#06070a;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+button,select{font:inherit}
+button:focus-visible,select:focus-visible,input:focus-visible,.kn:focus-visible,.seq [tabindex]:focus-visible{outline:2px solid #ffd27a;outline-offset:2px}
+.app{display:grid;grid-template-rows:auto minmax(0,1fr);height:100vh}
+

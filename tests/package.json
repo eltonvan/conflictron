@@ -5,9 +5,17 @@
   "scripts": {
     "test": "node play_rack.test.js",
     "baseline": "node baseline.js",
-    "baseline:update": "node baseline.js --update"
+    "baseline:update": "node baseline.js --update",
+    "look": "node lib/cmpshot.js ../../old-rack ../rack"
   },
   "dependencies": {
     "playwright-core": "^1.50.0"
+  },
+  "devDependencies": {
+    "pngjs": "^7.0.0",
+    "pixelmatch": "^5.3.0",
+    "eslint": "^9.0.0",
+    "@eslint/js": "^9.0.0",
+    "globals": "^15.0.0"
   }
 }
