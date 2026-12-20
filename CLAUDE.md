@@ -24,7 +24,7 @@ Art/awareness project by Eitan (Berlin): open GDELT conflict-event data turned i
 - Live GDELT 2.0 feed (15-minute files) with real times instead of the ID-order proxy.
 - Aircraft (adsb.lol), FIRMS, GPS-interference, outage and displacement layers as new rack devices.
 - Better instrument sounds (samples).
-- Play Rack stage 1 is built (see below). Still to do there: click pad, samples, voice, "swap to sample" / "transform" fades, latency compensation, answers to the design questions at the end of the Play Rack section in docs/SOUND_MAPPING.md. Tested only with the test synth and Chrome's fake device; not yet with the real UMC22.
+- Play Rack stage 1 is built (see below). Click pad, XY pad, MIDI keyboard and the left-column audio I/O are built (devices `pad`, `keys`; feeds padX/padY; pad/keys hits are `n` events in the CONTROL lane). Still to do there: samples, voice, "swap to sample" / "transform" fades, latency compensation, answers to the design questions at the end of the Play Rack section in docs/SOUND_MAPPING.md. Tested only with the test synth and Chrome's fake device; not yet with the real UMC22.
 
 ## How we work
 - Design and music decisions are made in the claude.ai chat. Execution (code, data, builds, tests) happens here in VS Code.

@@ -146,7 +146,45 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await sleep(1200); ok(await page.evaluate(() => mod['fx.revMix'].src) === 'attention', 'replay applies the modulation change');
   await page.click('#tStop');
 
-  console.log('5. page health');
+  console.log('5. click pad, MIDI keyboard, audio I/O panel');
+  ok(await page.evaluate(() => !!document.querySelector('#seq #io #pr-dev') && !!document.querySelector('#seq #io #pr-out') && !!document.querySelector('#seq #io #pr-en')), 'audio input / output pickers sit in the left column');
+  ok(await page.evaluate(() => [...document.querySelectorAll('#pr-out option')].some(o => o.value === '' && /default/.test(o.textContent))), 'output list offers the system default');
+  const grid = await page.evaluate(() => ({ pads: document.querySelectorAll('.pad').length, keys: document.querySelectorAll('.kb button').length, xy: !!document.querySelector('.xy') }));
+  ok(grid.pads === 16 && grid.keys === 25 && grid.xy, '4x4 pads, 25-key keyboard and the XY pad are built', grid);
+  await setP('drone.rootSrc', 2); await sleep(400);   // fixed data root, so the scale does not move under the test
+  await page.evaluate(() => { PLAYRACK.H = 0; PLAYRACK.HITS.length = 0; });
+  const padNames = await page.evaluate(() => [...document.querySelectorAll('.pad')].map(p => p.title));
+  ok(padNames.every(n => /^[A-G]#?\d/.test(n)), 'pads show note names on hover (' + padNames.slice(0, 3).join(' | ') + ' ...)');
+  await page.keyboard.press('z'); await sleep(80);
+  const h1 = await page.evaluate(() => ({ hit: PLAYRACK.HITS.slice(-1)[0], n0: PLAYRACK.padNotes(0), H: PLAYRACK.H, pc: SCALE.root % 12, iv: scaleIvs() }));
+  ok(h1.hit && h1.hit.src === 'pad' && h1.hit.midi === h1.n0[0], 'key Z plays the lowest pad note of the current scale (' + (h1.hit && h1.hit.midi) + ')', h1);
+  ok(h1.iv.includes(((h1.hit.midi - h1.pc) % 12 + 12) % 12), 'the pad note belongs to the current scale object');
+  ok(h1.H >= 0.045 && h1.H < 0.12, 'a pad hit bumps H by about 0.05 (' + h1.H.toFixed(3) + ')');
+  await page.keyboard.press('4'); await sleep(50);
+  ok(await page.evaluate(() => PLAYRACK.HITS.slice(-1)[0].midi === PLAYRACK.padNotes(15)[0]), 'key 4 is the top-right pad (highest)');
+  await setP('pad.mode', 1); await sleep(120); await page.evaluate(() => PLAYRACK.HITS.length = 0); await page.keyboard.press('a'); await sleep(60);
+  ok(await page.evaluate(() => PLAYRACK.HITS.length) === 3, 'chords mode: one pad hit plays a triad');
+  await setP('pad.mode', 2); await sleep(120); await page.evaluate(() => PLAYRACK.HITS.length = 0); await page.keyboard.press('x'); await sleep(60);
+  ok(await page.evaluate(() => PLAYRACK.HITS.length) === 0, 'samples mode is a silent stub');
+  await setP('pad.mode', 0); await sleep(120);
+  await page.evaluate(() => document.querySelector('.kb button[data-m="0"]').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })));
+  ok(await page.evaluate(() => PLAYRACK.HITS.slice(-1)[0].src === 'keys' && PLAYRACK.HITS.slice(-1)[0].midi === 48), 'clicking the keyboard plays C3 on the keys voice');
+  ok(await page.evaluate(() => document.body.dataset.seq) !== 'full', 'pad key S does not expand the sequencer on the Play tab');
+  // pads and XY recorded in the CONTROL lane, then replayed
+  await page.click('#tClr');
+  await page.evaluate(() => { for (const k of ['route.c1_rec', 'route.c2_rec', 'route.m_rec']) if (base[k]) ui[k].tog.click(); if (!base['route.ctl_rec']) ui['route.ctl_rec'].tog.click(); });
+  await page.click('#tRec'); await sleep(500);
+  await page.keyboard.press('d'); await sleep(400); await page.keyboard.press('e'); await sleep(300);
+  await page.locator('.xy').scrollIntoViewIfNeeded();
+  const bx = await page.evaluate(() => { const r = document.querySelector('.xy').getBoundingClientRect(); return { x: r.left + r.width * 0.9, y: r.top + r.height * 0.2 }; });
+  await page.mouse.click(bx.x, bx.y); await sleep(400); await page.click('#tStop'); await sleep(200);
+  const rec = await page.evaluate(() => ({ notes: PLAYRACK.sess.ctl.ev.filter(e => e.n).map(e => e.n[0]), xy: PLAYRACK.sess.ctl.ev.filter(e => e.b === 'pad.x').length, x: base['pad.x'] }));
+  ok(rec.notes.length === 2 && rec.xy >= 1 && rec.x > 0.8, 'pad hits and the XY move are in the control lane', rec);
+  await page.evaluate(() => { PLAYRACK.HITS.length = 0; PLAYRACK.seek(0); }); await page.click('#tPlay'); await sleep(1900); await page.click('#tStop');
+  const rp = await page.evaluate(() => PLAYRACK.HITS.filter(h => h.replay).map(h => h.midi));
+  ok(rp.length === 2 && rp[0] === rec.notes[0] && rp[1] === rec.notes[1], 'replay plays the recorded pad notes again', { rp, rec: rec.notes });
+
+  console.log('6. page health');
   ok(errors.length === 0, 'no console errors or warnings during the whole run', errors);
   await page.screenshot({ path: path.join(__dirname, '..', 'docs', 'screens', 'play-rack-1440x900.png') });
   await browser.close(); server.close();
