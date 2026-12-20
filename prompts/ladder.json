@@ -1,0 +1,24 @@
+{
+  "_about": "Hope ladder for the video screen: step_0 is the darkest, step_8 the most hopeful. Abstract and symbolic only: no people, no violence, no real places or events. Shared words are added to every prompt.",
+  "model": "v1-5-pruned-emaonly.safetensors",
+  "size": [768, 448],
+  "steps": 24,
+  "cfg": 7.0,
+  "sampler": "euler_ancestral",
+  "scheduler": "normal",
+  "images_per_step": 12,
+  "base_seed": 20261220,
+  "style": "abstract, painterly, soft grain, wide composition, quiet, contemplative, no text",
+  "negative": "people, person, face, hands, soldier, weapon, gun, blood, corpse, explosion, fire, flag, map, text, letters, watermark, logo, signature, frame, border, cartoon, photo of a city, low quality, blurry, deformed",
+  "ladder": [
+    {"name": "void",      "prompts": ["near total darkness, a faint cold grey smear far away, heavy black fog", "deep black field with a single dim grey vertical line, ash dust in the air", "dark charcoal gradient, dense smoke without fire, barely visible texture"]},
+    {"name": "ash",       "prompts": ["falling ash in a grey-brown haze, dim brown light, empty space", "charcoal and umber clouds, slow drifting ash, low muted light", "burnt-paper texture in darkness, faint copper glow at the edge"]},
+    {"name": "cold",      "prompts": ["cold blue-grey fog over still dark water, no horizon", "frozen grey field under dull steel sky, thin mist", "slate blue shapes dissolving in damp air, very low contrast"]},
+    {"name": "rubble-dust","prompts": ["dust settling in a still beam of dim light, soft geometric shadows, no objects", "heavy haze with pale dust lines in a dim room-like space, empty", "stacked dark rectangles dissolving in dust, muted ochre and grey"]},
+    {"name": "thaw",      "prompts": ["pale grey light breaking through thick clouds, a thin brighter line", "melting frost patterns, faint silver and blue, slow", "washed-out dawn behind dense mist, quiet and cold"]},
+    {"name": "dawn",      "prompts": ["first soft light on an empty plain, pale gold and blue, long shadows of nothing", "misty valley with a faint warm glow at the horizon, abstract shapes", "dim amber light spreading through grey haze"]},
+    {"name": "green",     "prompts": ["tiny green shoots as abstract brush marks in pale light, soft focus", "muted green and gold wash, gentle texture of growth, calm", "moss-like soft colour fields with warm light from the left"]},
+    {"name": "warm",      "prompts": ["warm golden light filling an empty open space, soft haze, gentle", "honey and rose tones in slow flowing clouds, calm", "sunlit mist with wide soft colour bands, peaceful"]},
+    {"name": "open",      "prompts": ["bright open sky with soft white and gold light, wide, airy, hopeful", "luminous pale blue and warm yellow gradient, gentle clouds, space to breathe", "radiant dawn colours flowing across a wide quiet landscape of pure colour"]}
+  ]
+}
