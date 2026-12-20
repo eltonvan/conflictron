@@ -83,13 +83,23 @@ export function keyHit(midi,vel,fromMidi){
 
 export function setN2(key,v){const u=ui[key];u.rng.value=Math.round(toN(PD[key],v)*1000);u.rng.dispatchEvent(new Event('input'))}
 
+const LSMIDI='conflictrack.midi.input',LSMIDI_ON='conflictrack.midi.on';
+const lsGet=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+/* connects by itself when the keyboard was enabled before (or the browser already granted MIDI), so no click is needed on a later visit */
+export async function autoMidi(){
+  if(!navigator.requestMIDIAccess)return;
+  let granted=false;try{granted=(await navigator.permissions.query({name:'midi'})).state==='granted'}catch(e){}
+  if(granted||lsGet(LSMIDI_ON)==='1')enableMidi();
+}
 export async function enableMidi(){
   const st=$('#pr-midistat');
   if(!navigator.requestMIDIAccess){st.textContent='This browser has no Web MIDI (use Chrome or Edge).';st.className='pr-warn';return}
   try{state.midiAcc=await navigator.requestMIDIAccess();const sel=$('#pr-midisel');
-    const fill=()=>{const ins=[...state.midiAcc.inputs.values()];sel.innerHTML='<option value="">all MIDI inputs</option>'+ins.map(i=>`<option value="${esc(i.id)}">${esc(i.name)}</option>`).join('');sel.hidden=!ins.length;
-      st.textContent=ins.length?ins.length+' MIDI input(s). Play your keyboard.':'No MIDI input found: plug the keyboard in (it appears here by itself).';st.className='pr-stat';ins.forEach(i=>{i.onmidimessage=e=>{if(sel.value&&sel.value!==i.id)return;const [s,n,v]=e.data;if((s&0xF0)===0x90&&v>0)keyHit(n,v/127,true)}})};
+    const fill=()=>{const ins=[...state.midiAcc.inputs.values()];const keep=sel.value||ins.find(i=>i.name===lsGet(LSMIDI))?.id||'';sel.innerHTML='<option value="">all MIDI inputs</option>'+ins.map(i=>`<option value="${esc(i.id)}">${esc(i.name)}</option>`).join('');sel.value=ins.some(i=>i.id===keep)?keep:'';sel.hidden=!ins.length;
+      st.textContent=ins.length?ins.map(i=>i.name).join(', ')+' connected. Play your keyboard.':'No MIDI input found: plug the keyboard in (it appears here by itself).';st.className='pr-stat';ins.forEach(i=>{i.onmidimessage=e=>{if(sel.value&&sel.value!==i.id)return;const [s,n,v]=e.data;if((s&0xF0)===0x90&&v>0)keyHit(n,v/127,true)}})};
     state.midiAcc.onstatechange=fill;fill();
+    sel.onchange=()=>{const i=state.midiAcc.inputs.get(sel.value);lsSet(LSMIDI,i?i.name:'')};
+    lsSet(LSMIDI_ON,'1');
   }catch(e){st.textContent='MIDI access refused: '+(e&&e.message||e.name);st.className='pr-warn'}
 }
 
@@ -103,7 +113,7 @@ export function padNotes(i){
 
 /* Runs once, after every module is loaded and the rack is built (see main.js). */
 export function initPads(){
-  buildInstruments();
+  buildInstruments();autoMidi();
   document.addEventListener('keydown',e=>{
     if(state.tab!=='play'||e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;const t=e.target,tag=t&&t.tagName;
     if(tag==='INPUT'||tag==='SELECT'||tag==='TEXTAREA'||(t&&t.isContentEditable))return;
