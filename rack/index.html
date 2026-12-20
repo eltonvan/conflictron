@@ -60,7 +60,7 @@ body[data-seq=col] .layout{grid-template-columns:48px minmax(0,1fr)}
 .sec::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,#ffffff30,#0000)}
 .toprow{display:flex;flex-wrap:wrap;gap:0 14px;align-items:flex-start}
 .toprow>.dev{margin-top:10px}
-#vid .sc.tr,#vid .sc.br,#mon .sc.tl,#mon .sc.bl{display:none}
+#mon .sc.tl,#mon .sc.bl{display:none}
 #mon{flex:1 1 420px;min-width:0}
 
 /* ---- device faceplate ---- */
@@ -144,11 +144,14 @@ canvas{display:block;width:100%}
 .src{font-size:10px;color:var(--txt2)}
 .src div{height:5px;background:#000a;border-radius:3px;margin-top:3px;overflow:hidden;box-shadow:inset 0 1px 2px #000}
 .src i{display:block;height:100%;width:0;background:var(--ok)}
-#vid{flex:0 0 auto}
+#vid{flex:0 0 auto;margin:8px 10px 0}
+body[data-seq=col] #vid{display:none}
+body[data-seq=full] #vid{max-width:420px}
 #vid .db{padding:10px 12px}
 .bezel{padding:10px;background:#050505;border-radius:11px;box-shadow:inset 0 0 0 2px #1d1d1d,inset 0 3px 10px #000,0 1px 0 #ffffff30}
-#vidc{width:320px;height:180px;background:#000;border-radius:3px;box-shadow:0 0 0 1px #000}
+#vidc{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#000;border-radius:3px;box-shadow:0 0 0 1px #000}
 #vid.collapsed .db{display:none}
+#vid .dh b{white-space:nowrap;letter-spacing:.14em;font-size:11px}
 #vid select{background:#0007;color:var(--txt);border:1px solid #000;border-radius:3px;padding:1px 4px;font-size:11px}
 
 /* ---- sequencer column ---- */
@@ -252,6 +255,12 @@ footer{padding:16px 8px 8px;color:#697180;font:11px/1.45 ui-sans-serif,system-ui
     <button class="hb" id="seqExp" title="Expand to full width (S)" aria-label="Expand sequencer">&#x2922;</button>
     <button class="hb" id="seqCol" title="Collapse to a strip" aria-label="Collapse sequencer" aria-expanded="true">&laquo;</button>
   </div>
+  <section class="dev" id="vid" style="--face:#26282c;--c:#ffb347">
+    <div class="dh"><span class="led on"></span><b>VIDEO SCREEN</b><span class="sp"></span>
+      <select id="vidsrc" aria-label="Video source"></select>
+      <button class="sb" id="vidcol" aria-expanded="true" title="Collapse or expand the screen">&ndash;</button></div>
+    <div class="db"><div class="bezel"><canvas id="vidc" width="640" height="360" aria-label="Video screen"></canvas></div></div>
+  </section>
   <div class="sstrip" aria-hidden="true">SEQ</div>
   <div class="sbody">
     <section class="io" id="io" aria-label="Audio input and output">
@@ -298,12 +307,6 @@ footer{padding:16px 8px 8px;color:#697180;font:11px/1.45 ui-sans-serif,system-ui
   <div class="rail" aria-hidden="true"></div>
   <div class="rackin">
     <div class="toprow">
-      <section class="dev" id="vid" style="--face:#26282c;--c:#ffb347">
-        <div class="dh"><span class="led on"></span><b>VIDEO SCREEN</b><span class="sp"></span>
-          <select id="vidsrc" aria-label="Video source"></select>
-          <button class="sb" id="vidcol" aria-expanded="true" title="Collapse or expand the screen">&ndash;</button></div>
-        <div class="db"><div class="bezel"><canvas id="vidc" width="640" height="360" aria-label="Video screen"></canvas></div></div>
-      </section>
       <section class="dev" id="mon" style="--face:#2a2d33;--c:#f0c15a">
         <div class="dh"><span class="led on"></span><b>DATA MONITOR</b><span class="sp"></span></div>
         <div class="db">
@@ -636,7 +639,7 @@ function buildRack(){
       el.querySelector('[data-s]').onclick=e=>{solo=(solo===d.id)?null:d.id;document.querySelectorAll('[data-s]').forEach(b=>b.classList.remove('on'));if(solo)e.currentTarget.classList.add('on')}}
     addScrews(el);rack.appendChild(el);
   });
-  document.querySelectorAll('.toprow .dev').forEach(addScrews);
+  document.querySelectorAll('.toprow .dev,#vid').forEach(addScrews);
   syncUI();
 }
 function refreshVal(key){const p=PD[key],u=ui[key];if(u.val)u.val.textContent=fmtVal(p,base[key]);if(u.paint)u.paint()}
@@ -676,7 +679,7 @@ const screenDev=(()=>{
       if(![...sel.options].some(o=>o.value===name)){const o=document.createElement('option');o.value=name;o.textContent=name;sel.appendChild(o)}sel.value=name;return true},
     captureStream(fps=30){return cv.captureStream(fps)}, get source(){return cur}, get collapsed(){return collapsed}, sources:()=>Object.keys(sources),
     tick(now){ /* 30 fps cap; nothing runs while collapsed or the tab is hidden */
-      if(collapsed||document.hidden||now-last<1/30)return;last=now;const r=sources[cur];
+      if(collapsed||document.hidden||!el.offsetParent||now-last<1/30)return;last=now;const r=sources[cur];
       if(!r){if(!cleared){c.fillStyle='#000';c.fillRect(0,0,W,H);cleared=true}return}
       c.save();r(c,{time:now,events:dots.map(d=>({lat:d.lat,lon:d.lon,kind:d.kind,age:now-d.born})),H:window.HOPE||0,scale:SCALE,feeds:srcVal});c.restore()}};
   return api;
