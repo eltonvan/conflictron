@@ -16,6 +16,11 @@ The page is laid out like a hardware rack in a DAW. Header: power, play/pause, t
 - The sequencer column is a visual shell for now (lanes CH1, CH2, MASTER, CONTROL, transport, ruler and playhead over the data window). It becomes live with the Play Rack stage. There is no patch-cable view: modulation is set per knob.
 Screenshots: `docs/screens/`.
 
+## The Play Rack (your playing steers the data)
+The PLAY tab next to RACK. Plug the Behringer U-Phoria UMC22 in (mic/line = CH1, INST 2 bass = CH2), press POWER ON, pick the interface, ENABLE INPUT. Tick "I use the interface's Direct Monitor" (default) and use the interface's own monitor knob: the page does not play your dry bass back. No bass at hand: set a strip's source to "test synth" (a synthetic bass line) or load a wav. The tuner shows the note, cents and the stable root. While you play, hope H rises: the root follows your notes, the mode morphs Phrygian -> Lydian, weapons/severity/pulse fade to a 10% trace, and it all falls back about 8 s after you stop. Record with the sequencer (arm lanes with R, press the red button); takes save to `takes/` (git-ignored). Exact rules and numbers: docs/SOUND_MAPPING.md, "Play Rack, stage 1".
+
+Tests: `cd tests && npm install && npm test` (headless Chrome, fake audio capture, serves the rack itself; needs `rack/data.json`).
+
 ## Folder layout
 | Path | What |
 |---|---|

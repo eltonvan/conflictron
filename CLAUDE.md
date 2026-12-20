@@ -17,11 +17,14 @@ Art/awareness project by Eitan (Berlin): open GDELT conflict-event data turned i
 - The rack must be served over http (fetches data.json). Test headlessly with Playwright + Chrome if needed; audio levels can be read from the page's per-device analysers (`devs[id].an`).
 - Environment quirks: the shell for Claude sessions may be blocked from data.gdeltproject.org and api.adsb.lol; data pulls belong on the user's machine or homelab.
 
+- Play Rack (PLAY tab, second `<script>` in `rack/index.html`, wrapped in an IIFE; the main script exposes `hooks`: hopeScale, afterRoot, tick, draw, init, bpm, seqDraw). Play devices are declared with `dev(...)` like the data devices (`in1`, `in2`, `bassPlay`, `play`, `route`, `hope`, `seq`; flag `d.play`), so knobs, modulation, presets and the CONTROL lane come from the registry. One scale object `SCALE={root,mode}`; `rootMidi` stays the data root and is overridden only by the bass. Feeds: bassLevel, bassPitch, bassOnset, hope. `window.PLAYRACK` is the test API. Worklets (YIN tracker, recorder) are an inline Blob string. Tests: `tests/play_rack.test.js`.
+
 ## Open work
 - Casualty counts: 2026-12-18 done (layout verified, v3 rules applied). Still noisy: year-like values (1900-2100, e.g. 2014) pass the rules and make up most events flagged cumulative. Design question for the chat.
 - Live GDELT 2.0 feed (15-minute files) with real times instead of the ID-order proxy.
 - Aircraft (adsb.lol), FIRMS, GPS-interference, outage and displacement layers as new rack devices.
 - Better instrument sounds (samples).
+- Play Rack stage 1 is built (see below). Still to do there: click pad, samples, voice, "swap to sample" / "transform" fades, latency compensation, answers to the design questions at the end of the Play Rack section in docs/SOUND_MAPPING.md. Tested only with the test synth and Chrome's fake device; not yet with the real UMC22.
 
 ## How we work
 - Design and music decisions are made in the claude.ai chat. Execution (code, data, builds, tests) happens here in VS Code.
