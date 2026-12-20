@@ -30,7 +30,7 @@ The PLAY tab next to RACK. Your bass sets the harmony, calms the dire voices and
 - **Feeds** you can put under any knob's `mod`: bassLevel, bassPitch, bassOnset, hope, padX, padY.
 - **Sequencer:** arm lanes with R on a lane (CH1, CH2, MASTER, CONTROL), press the red button. Locked tempo while recording, optional count-in, click and punch. The CONTROL lane records every knob, modulation and routing change with the data time, plus pad hits, and replays them against the data. Clips can be moved, trimmed, muted and looped. SAVE TAKE writes `session.json` and 32-bit float WAVs to a folder you choose once (use `takes/`, git-ignored), or downloads a zip.
 
-**Tests.** `cd tests && npm install && npm run unit` (pure modules, Node only), `npm run lint` (undefined names, missing imports), `npm run baseline` (registry, feeds and per-device offline renders compared with `baseline.json`), `npm test` (Play Rack): headless Chrome with a fake audio device, serves the rack itself, needs `rack/data.json` (48 checks: tracker accuracy, hope and harmony, record/replay, pads). Not yet tested with the real UMC22.
+**Tests.** `cd tests && npm install && npm run unit` (pure modules, Node only), `npm run lint` (undefined names, missing imports), `npm run baseline` (registry, feeds and per-device offline renders compared with `baseline.json`), `npm test` (Play Rack): headless Chrome with a fake audio device, serves the rack itself, needs `rack/data.json` (58 checks: tracker accuracy, hope and harmony, record/replay, pads). Not yet tested with the real UMC22.
 
 ## Code structure (rack/js, plain ES modules, no build)
 `index.html` loads `js/main.js` as a module. Nothing is bundled; change a file and reload (serve over http, see below).

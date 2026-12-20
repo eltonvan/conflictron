@@ -36,7 +36,8 @@ dev('keys','MIDI KEYBOARD','#ff9a3c',[
  ['level','level',0,1.5,0.8],
  ['oct','octave',-2,2,0,{step:1}],
  ['vel','click velocity',0.1,1,0.8],
-],'Two octaves, played with the mouse or touch, and from a hardware MIDI keyboard (ENABLE MIDI). It uses the pad voice (X / Y of the pad shape it). Hits are recorded in the CONTROL lane.');
+ ['patch','sound',0,4,0,{sel:['tone','bird','waves','rain','chimes']}],
+],'Two octaves, played with the mouse or touch, and from a hardware MIDI keyboard (ENABLE MIDI). Pick a sound with the buttons: tone (the pad voice, X / Y of the pad shape it), bird, waves, rain, chimes. Hits are recorded in the CONTROL lane.');
 
 dev('play','INPUT / MONITOR','#ff9a3c',[
  ['direct',"I use the interface's Direct Monitor",0,1,1,{tog:1}],

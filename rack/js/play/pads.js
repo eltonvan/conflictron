@@ -9,6 +9,7 @@ import { clamp, esc } from '../core/util.js';
 import { mtofP, noteName, scaleNotes } from './notes.js';
 import { T, curPos, sess } from './sequencer.js';
 import { A, RP, say } from './shared.js';
+import { PATCHES, keysVoice } from './sounds.js';
 import { fireChange } from '../ui/controls.js';
 import { $, dh } from '../ui/dom.js';
 /* @end-auto-imports */
@@ -35,7 +36,7 @@ export function bumpH(a){if(E('hope.on')>0&&a>0){state.H=Math.min(1,state.H+a);s
 
 export function noteOn(midi,vel,src,opt){
   if(!state.ctx||!A.built||state.ctx.state!=='running'){say('Press POWER ON first.');return false}
-  voice(src==='keys'?'keys':'pad',midi,vel,state.ctx.currentTime+0.005);
+  if(src==='keys')keysVoice(midi,vel,state.ctx.currentTime+0.005);else voice('pad',midi,vel,state.ctx.currentTime+0.005);
   HITS.push({src,midi,vel,t:state.ctx.currentTime,replay:!!(opt&&opt.replay)});if(HITS.length>300)HITS.shift();
   if(!(opt&&opt.replay)&&T.recOn&&sess.ctl.rec)sess.ctl.ev.push({t:curPos(),n:[midi,+vel.toFixed(2),src],d:state.dataT});
   return true;
@@ -49,6 +50,8 @@ export function padHit(i,fromKey){
 
 export const PADS=[];
 
+/* the buttons follow the parameter (presets, CONTROL-lane replay and the select in the cells can change it too) */
+export function paintPatch(){const v=base['keys.patch']|0;document.querySelectorAll('.kpatch button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.p===v))}
 export function buildInstruments(){
   const pd=dh('pad'),box=document.createElement('div');box.className='pads';
   const grid=document.createElement('div');grid.className='pgrid';grid.setAttribute('role','group');grid.setAttribute('aria-label','Click pad, 4 by 4');
@@ -71,7 +74,10 @@ export function buildInstruments(){
   keys.filter(k=>k.className==='b').forEach(k=>{const m=+k.dataset.m,wi=whites.findIndex(w=>+w.dataset.m===m-1);k.style.left=((wi+1)/whites.length*100)+'%';kb.appendChild(k)});
   KEYS.el=keys;keys.forEach(b=>{b.onpointerdown=e=>{e.preventDefault();keyHit(48+(+b.dataset.m),E('keys.vel'))}});
   const row=document.createElement('div');row.className='pr-row';row.innerHTML='<i id="pr-midiled" class="midiled" title="MIDI signal: grey = no device, amber = device connected, green flash = a message arrived" aria-hidden="true"></i><button id="pr-midi" type="button">ENABLE MIDI</button><select id="pr-midisel" aria-label="MIDI input device" hidden></select><span class="pr-vel" title="velocity of the last note" aria-hidden="true"><i id="pr-midivel"></i></span><span id="pr-midistat" class="pr-stat" role="status">Optional: play it from a hardware MIDI keyboard (note-on only; voices decay on their own).</span>';
-  kd.querySelector('.dh').after(row,kb);$('#pr-midi').onclick=enableMidi;
+  const pr=document.createElement('div');pr.className='pr-row kpatch';pr.setAttribute('role','group');pr.setAttribute('aria-label','Keyboard sound');
+  pr.innerHTML='<span>SOUND</span>'+PATCHES.map((n,i)=>`<button type="button" data-p="${i}" aria-pressed="${i===0}">${n.toUpperCase()}</button>`).join('');
+  pr.onclick=e=>{const b=e.target.closest('button[data-p]');if(!b)return;const u=ui['keys.patch'];u.sel.value=b.dataset.p;u.sel.dispatchEvent(new Event('change'));u.sel.dispatchEvent(new Event('input'));paintPatch()};
+  kd.querySelector('.dh').after(row,pr,kb);$('#pr-midi').onclick=enableMidi;
 }
 
 export const KEYS={el:[]};
@@ -86,12 +92,12 @@ export function setN2(key,v){const u=ui[key];u.rng.value=Math.round(toN(PD[key],
 /* one incoming MIDI message. Chrome only lets audio start after a click on the page, so a note that arrives
    before POWER ON starts the engine by itself when the page has had a click before, and otherwise says so on the status line. */
 export let powering=false,ledT=0;
-function midiFlash(d){
+export function midiFlash(d){
   const leds=[$('#pr-midiled'),$('#hd-midiled')].filter(Boolean);if(!leds.length)return;const s=d[0];if(s===0xF8||s===0xFE)return;        // clock and active sensing are not played signal
   leds.forEach(l=>l.classList.add('hit'));clearTimeout(ledT);ledT=setTimeout(()=>leds.forEach(l=>l.classList.remove('hit')),140);
   if((s&0xF0)===0x90&&d[2]>0){const v=$('#pr-midivel');if(v){v.style.transition='none';v.style.width=(d[2]/127*100)+'%';void v.offsetWidth;v.style.transition='width .9s ease-out';v.style.width='0%'}}
 }
-function midiLed(n){[$('#pr-midiled'),$('#hd-midiled')].forEach(l=>{if(l)l.dataset.state=n?'ready':'off'})}
+export function midiLed(n){[$('#pr-midiled'),$('#hd-midiled')].forEach(l=>{if(l)l.dataset.state=n?'ready':'off'})}
 export function midiIn(d,name,st){
   midiFlash(d);const [s,n,v]=d;if((s&0xF0)!==0x90||v<=0)return;
   const lbl=`${name}: ${noteName(n)} vel ${v}`;
@@ -138,7 +144,7 @@ export function initPads(){
     const i=padIndex(e.key.toLowerCase());if(i<0)return;e.preventDefault();e.stopImmediatePropagation();padHit(i,true);
   },true);
   hooks.padDraw=()=>{
-    if(state.tab!=='play')return;
+    if(state.tab!=='play')return;paintPatch();
     const ns=[0,1].map(()=>0);const mode=E('pad.mode')|0;let lab=mode+'|'+SCALE.root+'|'+SCALE.mode+'|'+E('pad.oct');
     if(lab!==state.padLabel){state.padLabel=lab;for(let i=0;i<16;i++){const n=padNotes(i),el=PADS[i];el.querySelector('[data-n]').textContent=n?(n.length>1?noteName(n[0])+'+':noteName(n[0])):'—';
       el.title=n?n.map(noteName).join(' '):'samples: later';}}

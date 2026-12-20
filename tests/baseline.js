@@ -6,7 +6,7 @@
    3. every voice rendered offline (OfflineAudioContext) with a seeded Math.random: per-device peak, RMS and the RMS envelope
       (0.1 s steps), compared with a tolerance of 1e-4, so any change in the data-to-sound path shows up;
    4. the structure of the built UI (device order, control counts).
-   Needs rack/data.json. */
+   Uses tests/fixtures/data_20261218.json (pinned), not rack/data.json. */
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const { chromium } = require('playwright-core');
 const serve = require('./lib/server');
@@ -19,12 +19,16 @@ const INIT = `(() => {
   window.AudioContext = class extends OfflineAudioContext { constructor() { super(2, SR * SECS, SR); } resume() { return Promise.resolve(); } };
 })();`;
 
+/* the feeds are measured on a pinned day (2026-12-18), not on whatever rack/data.json holds today */
+const FIXTURE = require('path').join(__dirname, 'fixtures', 'data_20261218.json');
+
 async function cases(url, browser) {
   const out = {};
   for (const id of [null, 'drone', 'pulse', 'shaker', 'strings', 'wood', 'weapons', 'bass', 'sev']) {
     const page = await browser.newPage();
     await page.addInitScript(INIT);
     const errs = []; page.on('pageerror', e => errs.push(e.message));
+    await page.route('**/data.json', r => r.fulfill({ path: FIXTURE }));
     await page.goto(url, { waitUntil: 'networkidle' });
     await page.waitForFunction(() => /loaded/.test(document.querySelector('#status').textContent), null, { timeout: 15000 });
     const r = await page.evaluate(async (id) => {
@@ -73,6 +77,7 @@ function renderDiff(a, b) {            // compares two render result sets; retur
   const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--autoplay-policy=no-user-gesture-required'] });
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   const errs = []; page.on('pageerror', e => errs.push(e.message)); page.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
+  await page.route('**/data.json', r => r.fulfill({ path: FIXTURE }));
   await page.goto(url, { waitUntil: 'networkidle' });
   await page.waitForFunction(() => /loaded/.test(document.querySelector('#status').textContent), null, { timeout: 15000 });
   const res = { };

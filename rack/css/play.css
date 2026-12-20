@@ -55,3 +55,6 @@ footer{padding:16px 8px 8px;color:#697180;font:11px/1.45 ui-sans-serif,system-ui
 .midiled[data-state=ready]{background:#a8741f}
 .midiled.hit{background:#5dff8a;box-shadow:0 0 8px 2px #5dff8a99,inset 0 0 0 1px #000;transition:none}
 .pr-vel{display:inline-block;width:60px;height:6px;background:#0008;border-radius:3px;overflow:hidden;flex:none}.pr-vel i{display:block;height:100%;width:0;background:linear-gradient(90deg,#5dff8a,#ffd27a)}
+.kpatch{padding-top:2px}.kpatch>span{font:600 10px ui-monospace,monospace;letter-spacing:.14em;color:var(--txt2)}
+.kpatch button{min-width:64px;font-weight:600;letter-spacing:.08em}
+.kpatch button[aria-pressed=true]{background:linear-gradient(#ffc25e,#e08f1c);color:#1a1100;border-color:#ffb347}

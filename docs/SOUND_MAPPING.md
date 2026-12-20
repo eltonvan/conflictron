@@ -149,3 +149,16 @@ A frame counts as pitched if the gate is open, clarity >= 0.85 (`play.clarity`) 
 **Audio I/O** (left column, top). Input: the device list, ENABLE INPUT, refresh; the choice is remembered. Output: `AudioContext.setSinkId` (Chrome/Edge 110+) lets the whole rack play to any output (for example the UMC22); "system default" otherwise; remembered. Output names appear after the input has been enabled once (the browser hides device names before that).
 
 **Fix:** a stale bass note no longer becomes the root again when a pad hit raises H: a new root override needs a strip that is playing now (it then stays while H > 0, as before).
+
+## MIDI keyboard sounds (patches)
+Added on request (not a data-to-sound mapping: no data feed is involved; the existing mappings are unchanged). Device `keys`, parameter `keys.patch` (0..4, a select, so it is in presets and its changes are recorded in the CONTROL lane), buttons TONE / BIRD / WAVES / RAIN / CHIMES above the keyboard. The pad (`pad` device) keeps its own voice. All sounds are synthesised in `rack/js/play/sounds.js`; they go to the `keys` bus (level fader, meter) and send to the reverb. One-shot per key press (no note-off), so the on-screen keys, hardware MIDI, replay from the CONTROL lane and the same code path. `keys.oct` shifts the pitch for all of them; velocity sets the level.
+
+| Patch | What a key press does |
+|---|---|
+| tone | The pad voice (triangle + octave sine, low-pass; pad X = brightness, pad Y = decay). The default, unchanged |
+| bird | 2 to 5 chirps, each 50-120 ms with a rising (65 %) or falling pitch sweep, a 2nd harmonic and a 25-40 Hz vibrato, 40-100 ms apart, random pan. Base pitch 1400..5200 Hz from the key: `1500 + (midi-48)*55` |
+| waves | One breaking wave: white noise through a low-pass that opens from 350 Hz to about 2.6 kHz over `rise` and closes again, level swelling and then decaying, plus a high-passed (4.2 kHz) foam layer that fizzes out later. Lower keys give bigger, slower waves: `size = clamp(1.4 - (midi-36)/60, 0.6, 1.4)`, `rise = 0.9*size` s, length `3.2*size + 0.8` s. At most 4 at once |
+| rain | A soft band-passed noise bed (2.2-5.7 kHz) plus random drops (short falling sine blips 1.5-4.2 kHz) for `2.5 + 3.5*velocity` s. Higher keys give lighter, brighter, denser rain: `light = clamp((midi-36)/48, 0, 1)`, 22 to 62 drops per second. At most 3 at once |
+| chimes | A bell: sine partials at 1, 2.76, 5.4 and 8.93 times the pitch (one octave above the key), decaying faster the higher the partial, ringing 1.5 to 3 s |
+
+Peaks measured on the `keys` bus with 3 notes at velocity 0.9: tone 0.42, bird 0.29, waves 0.35, rain 0.15, chimes 0.24. Open: whether these should be tied to the data later (for example rain brighter with the latitude feed), and whether the pads should get the same patches. Both are design questions for the chat.
