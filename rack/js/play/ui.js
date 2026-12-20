@@ -11,6 +11,7 @@ import { noteName } from './notes.js';
 import { LANES, T, armed, barSec, beatSec, beginRec, click, curPos, laneM, laneS, play, recCheck, record, rew, scheduleClips, sess, sessLen, startPlay, stopSources, stopT } from './sequencer.js';
 import { A, RP, ST, say, stat } from './shared.js';
 import { stripLevel, stripParams } from './strips.js';
+import { synthTick } from './synth.js';
 import { loadTake, saveTake } from './takes.js';
 import { showClip } from './timeline.js';
 import { fallbackTrack } from './tracker.js';
@@ -85,7 +86,7 @@ export function initUi(){
     document.querySelectorAll('#lanes .lane').forEach((row,i)=>row._r&&row._r.setAttribute('aria-pressed',armed(LANES[i][0])));
   };
   hooks.tick=(now,dt)=>{
-    if(!A.built)return;
+    if(!A.built)return;synthTick();
     [1,2].forEach(n=>{const S=ST[n];stripParams(S,now);stripLevel(S,now,dt);if(S.fb)fallbackTrack(S,now);
       if(S.P.dirty){S.P.dirty=false}});
     hopeTick(now,dt);feeds();

@@ -59,3 +59,5 @@ footer{padding:16px 8px 8px;color:#697180;font:11px/1.45 ui-sans-serif,system-ui
 .kpatch button{min-width:64px;font-weight:600;letter-spacing:.08em}
 .kpatch button[aria-pressed=true]{background:linear-gradient(#ffc25e,#e08f1c);color:#1a1100;border-color:#ffb347}
 .kpatch .kp-sep{color:#555;margin:0 -2px}.kpatch button.conf{border-color:#5a2a2a}.kpatch button.conf[aria-pressed=true]{background:linear-gradient(#e0605a,#a02a26);color:#fff;border-color:#e0605a}
+.kpatch button.syn{border-color:#2a4a5a}.kpatch button.syn[aria-pressed=true]{background:linear-gradient(#6fc3e8,#2a7fa8);color:#03121a;border-color:#6fc3e8}
+.synpre{padding-top:2px}.synpre>span{font:600 10px ui-monospace,monospace;letter-spacing:.14em;color:var(--txt2)}.synpre button{min-width:58px;font-weight:600;letter-spacing:.08em}

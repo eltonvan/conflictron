@@ -10,6 +10,7 @@ import { MODE_NAMES, fold } from './notes.js';
 import { lockedNow } from './sequencer.js';
 import { A, RP, ST, stat } from './shared.js';
 import { mkStrip } from './strips.js';
+import { initSynth } from './synth.js';
 import { testSchedule } from './test-source.js';
 import { startTracker } from './tracker.js';
 import { WORKLET } from './worklet.js';
@@ -52,6 +53,7 @@ export function initHope(){
     const g=state.ctx.createGain(),an=state.ctx.createAnalyser();an.fftSize=256;g.connect(an);g.connect(fx.master);devs.bassPlay={in:g,out:g,an,buf:new Float32Array(256)};
     A.pb=state.ctx.createGain();A.pb.connect(g);A.lane={};['ch1','ch2','master'].forEach(l=>{const x=state.ctx.createGain();x.connect(A.pb);A.lane[l]=x});
     ['pad','keys'].forEach(id=>{const g=state.ctx.createGain(),an=state.ctx.createAnalyser();an.fftSize=256;g.connect(an);g.connect(fx.master);devs[id]={in:g,out:g,an,buf:new Float32Array(256)}});
+    initSynth();
     mkStrip(1);mkStrip(2);A.built=true;
     const url=URL.createObjectURL(new Blob([WORKLET],{type:'text/javascript'}));
     const done=()=>{[1,2].forEach(n=>startTracker(ST[n]));A.ready=true;URL.revokeObjectURL(url);stat('Engine on. Pick the interface and press ENABLE INPUT, or choose "test synth" as the source of a strip.')};

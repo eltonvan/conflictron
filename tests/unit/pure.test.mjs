@@ -9,7 +9,7 @@ const R = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'r
 const mod = p => import(path.join(R, p));
 
 const PURE = ['core/util.js', 'core/params.js', 'core/registry.js', 'core/modulation.js', 'core/presets.js', 'core/state.js', 'core/hooks.js',
-  'audio/scale.js', 'data/feeds.js', 'data/kinds.js', 'data/ladder.js', 'play/notes.js', 'play/yin.js', 'play/wav.js', 'play/zip.js'];
+  'audio/scale.js', 'data/feeds.js', 'data/kinds.js', 'data/ladder.js', 'play/synth-math.js', 'play/notes.js', 'play/yin.js', 'play/wav.js', 'play/zip.js'];
 
 test('pure modules touch neither the DOM nor the audio API', () => {
   for (const f of PURE) {
@@ -122,4 +122,20 @@ test('hope ladder: V, smoothing, step hysteresis, seeded picks, manifest groupin
   const by = L.groupBySteps({ images: [{ step: 0, file: 'step_0/00.jpg' }, { step: 2, file: 'step_2/00.jpg' }, { step: 2, file: 'step_2/01.jpg' }, { step: 99, file: 'x' }] });
   assert.equal(by.length, 9); assert.deepEqual(by[2], ['step_2/00.jpg', 'step_2/01.jpg']); assert.deepEqual(L.groupBySteps(null)[0], []);
   assert.equal(L.nearestWithImages(by, 1), 0); assert.equal(L.nearestWithImages(by, 2), 2); assert.equal(L.nearestWithImages(by, 8), 2); assert.equal(L.nearestWithImages([[], []], 0), -1);
+});
+
+test('synth maths: key tracking, filter envelope, bend, LFO routing, voice stealing, presets', async () => {
+  const M = await mod('play/synth-math.js');
+  assert.equal(M.noteHz(69), 440); assert.ok(Math.abs(M.noteHz(57) - 220) < 1e-9);
+  assert.equal(M.keyTrackCutoff(1000, 0, 96), 1000); assert.ok(Math.abs(M.keyTrackCutoff(1000, 1, 72) - 2000) < 1e-9);
+  assert.ok(Math.abs(M.keyTrackCutoff(1000, 0.5, 72) - 1000 * Math.SQRT2) < 1e-6); assert.equal(M.keyTrackCutoff(1000, 1, 140), 18000); assert.equal(M.keyTrackCutoff(30, 0, 60), 40 > 30 ? 30 : 30);
+  assert.ok(Math.abs(M.filterEnvPeak(500, 2) - 2000) < 1e-9); assert.equal(M.filterEnvPeak(500, -1), 250); assert.equal(M.filterEnvPeak(10000, 6), 18000);
+  assert.equal(M.bendCents(0, 64, 2), 0); assert.equal(M.bendCents(127, 127, 2) > 199, true); assert.equal(M.bendCents(0, 0, 2), -200); assert.equal(M.bendCents(0, 127, 12) > 1180, true);
+  assert.deepEqual(M.lfoDepths(0, 1), { pitch: 50, filter: 0, amp: 0 }); assert.deepEqual(M.lfoDepths(1, 0.5), { pitch: 0, filter: 900, amp: 0 }); assert.deepEqual(M.lfoDepths(2, 2), { pitch: 0, filter: 0, amp: 0.5 });
+  assert.ok(M.voiceGain(1) > M.voiceGain(0.3) && M.voiceGain(0) === 0);
+  assert.equal(M.stealIndex([{ born: 3, rel: false }, { born: 1, rel: false }, { born: 0, rel: true }]), 1);       // oldest that is not releasing
+  assert.equal(M.stealIndex([{ born: 3, rel: true }, { born: 1, rel: true }]), 1);
+  const c = M.softClipCurve(0.5, 64); assert.equal(c.length, 64); assert.ok(Math.abs(c[63] - 1) < 1e-9 && Math.abs(c[0] + 1) < 1e-9 && Math.abs(c[32] - c[31] - (c[33] - c[32])) < 0.5);
+  assert.deepEqual(M.presetValues('INIT'), M.SYNTH_INIT); assert.equal(M.presetValues('BASS').mode, 1); assert.equal(M.presetValues('BASS').wave1, 2);
+  for (const n of Object.keys(M.SYNTH_PRESETS)) for (const k of Object.keys(M.SYNTH_PRESETS[n])) assert.ok(k in M.SYNTH_INIT, `${n}.${k} is a known parameter`);
 });

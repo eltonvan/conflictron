@@ -184,3 +184,11 @@ New default source of the video screen (`rack/js/ui/ladder.js`, pure logic in `r
 - **Data motifs, faint:** latitude feed -> colour temperature (soft-light tint from warm orange at 0 to cool blue at 1, alpha 0.35); density feed -> up to 36 drifting white specks; each recent event (first 8 s) -> a thin expanding ring at its place on the equirectangular map, alpha 0.30 fading out. Film grain (overlay, alpha 0.16) and a vignette.
 - Runs under the screen's 30 fps cap and pauses when the screen is collapsed or the tab is hidden. Pictures load lazily, one at a time.
 - Serving: the page loads `../assets/ladder/`, so the server must serve the repo folder: `tools/serve.py` does (rack at `/rack/`, `/` redirects there; `.env`, `data/`, `takes/`, `.git`, `tests/` are never served).
+
+## SYNTH device (keyboard synthesizer)
+
+A playable subtractive synth, second device in the Play rack (after KEYS), also reachable as keyboard patch `SYNTH`. It is not tied to the data: it only follows the played notes (and the global modulation matrix, like every knob). No existing data-to-sound mapping changes.
+
+Voice: oscillator 1 + oscillator 2 (waves, octave, detune, mix) + sub oscillator + noise, optional soft-clip drive, filter (type, cutoff, resonance, envelope amount, key tracking, filter decay), amplitude ADSR, one shared LFO (rate, depth, target: pitch / filter / amp), reverb and delay sends into the master chain. Poly mode: 16 voices, the oldest non-releasing voice is stolen. Mono mode: one voice, legato with glide, note stack on release. Bus limiter (threshold -10 dB) keeps chords and 40 simultaneous notes below clipping.
+
+MIDI: note on/off, sustain pedal (CC64), mod wheel (CC1, LFO depth), pitch bend (range 0..12 semitones), channel aftertouch (filter). Note-offs are recorded in the CONTROL lane and replayed. Quick sounds: INIT, PAD, LEAD, PLUCK, BASS, ORGAN, plus PANIC (all notes off). Pure maths (key tracking, envelope peak, bend, LFO routing, stealing, presets) is in `play/synth-math.js` and unit tested. Measured preset peaks 0.25-0.44, 40-note cluster 0.77.

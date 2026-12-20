@@ -16,8 +16,10 @@ import { tomHit } from '../devices/weapons.js';
 import { kick } from '../devices/pulse.js';
 import { swell, brass } from '../devices/severity.js';
 import { wood } from '../devices/woodwind.js';
+import { synthOn } from './synth.js';
 
-export const PATCHES = ['tone', 'bird', 'waves', 'rain', 'chimes', 'army', 'dread', 'drums', 'brass', 'woods'];
+export const PATCHES = ['tone', 'bird', 'waves', 'rain', 'chimes', 'army', 'dread', 'drums', 'brass', 'woods', 'synth'];
+export const SYNTH_PATCH = 10;                                  // the keyboard plays the SYNTH device (play/synth.js), with held notes
 export const HOPEFUL = 5;                                       // patches 0..4 are the hopeful group, 5.. the conflict group
 export const R = (a, b) => a + Math.random() * (b - a);
 export const active = { waves: 0, rain: 0 };                        // a cap, so mashing the keys cannot pile up hundreds of nodes
@@ -117,6 +119,7 @@ export function keysVoice(midi, vel, t) {
     case 7: return drums(midi, vel, t);
     case 8: return brassKey(midi, vel, t);
     case 9: return woods(midi, vel, t);
+    case 10: return synthOn(midi, vel, t);
     default: return voice('keys', midi, vel, t);
   }
 }

@@ -6,8 +6,39 @@ dev('keys','MIDI KEYBOARD','#ff9a3c',[
  ['level','level',0,1.5,0.8],
  ['oct','octave',-2,2,0,{step:1}],
  ['vel','click velocity',0.1,1,0.8],
- ['patch','sound',0,9,0,{sel:['tone','bird','waves','rain','chimes','army','dread','drums','brass','woods']}],
-],'Two octaves, played with the mouse or touch, and from a hardware MIDI keyboard (ENABLE MIDI). Pick a sound with the buttons. Hopeful: tone (the pad voice, X / Y of the pad shape it), bird, waves, rain, chimes. Conflict: army (strings), dread (low brass swell), drums (artillery), brass, woods (woodwind), played by the data voices with their own settings. Hits are recorded in the CONTROL lane.');
+ ['patch','sound',0,10,0,{sel:['tone','bird','waves','rain','chimes','army','dread','drums','brass','woods','synth']}],
+],'Two octaves, played with the mouse or touch, and from a hardware MIDI keyboard (ENABLE MIDI). Pick a sound with the buttons. Hopeful: tone (the pad voice, X / Y of the pad shape it), bird, waves, rain, chimes. Conflict: army (strings), dread (low brass swell), drums (artillery), brass, woods (woodwind), played by the data voices with their own settings. Synth: the SYNTH device below. Hits are recorded in the CONTROL lane.');
+
+/* the keyboard synthesizer, next to the keyboard (play/synth.js) */
+dev('synth','SYNTH','#ff9a3c',[
+ ['level','level',0,1.5,0.8],
+ ['wave1','osc 1 wave',0,3,2,{sel:['sine','triangle','saw','square']}],
+ ['wave2','osc 2 wave',0,3,2,{sel:['sine','triangle','saw','square']}],
+ ['oct2','osc 2 octave',-2,2,0,{step:1}],
+ ['det2','osc 2 detune (cents)',-50,50,7,{step:1}],
+ ['mix2','osc 2 level',0,1,0.5],
+ ['sub','sub osc (-1 oct)',0,1,0],
+ ['noise','noise',0,1,0],
+ ['ftype','filter',0,2,0,{sel:['low-pass','high-pass','band-pass']}],
+ ['cutoff','cutoff (Hz)',40,12000,1800,L({unit:'Hz'})],
+ ['reso','resonance',0.1,18,1.2,L()],
+ ['envAmt','filter env (oct)',-4,6,2],
+ ['track','key tracking',0,1,0.5],
+ ['fD','filter env decay (s)',0.02,3,0.4,L({unit:'s'})],
+ ['A','attack (s)',0.002,3,0.01,L({unit:'s'})],
+ ['D','decay (s)',0.01,3,0.3,L({unit:'s'})],
+ ['S','sustain',0,1,0.7],
+ ['R','release (s)',0.02,5,0.4,L({unit:'s'})],
+ ['lfoRate','LFO rate (Hz)',0.05,20,5,L({unit:'Hz'})],
+ ['lfoDepth','LFO depth (mod wheel adds)',0,1,0],
+ ['lfoTarget','LFO to',0,2,0,{sel:['pitch (vibrato)','filter (wah)','amp (tremolo)']}],
+ ['mode','voices',0,1,0,{sel:['poly (16)','mono + glide']}],
+ ['glide','glide (s)',0,1,0],
+ ['bendRange','pitch bend (semitones)',0,12,2,{step:1}],
+ ['drive','drive',0,1,0],
+ ['rev','reverb send',0,1,0.3],
+ ['dly','delay send',0,1,0.15],
+],'Two oscillators, sub and noise through a filter with its own envelope, then the amp envelope. Poly or mono with glide. The keyboard plays it when its sound is SYNTH (note-off, sustain pedal, pitch bend, mod wheel = more LFO, aftertouch = cutoff all work from a hardware keyboard). The quick sounds above set all knobs.');
 
 dev('pad','CLICK PAD','#ff9a3c',[
  ['level','level',0,1.5,0.8],
@@ -79,6 +110,6 @@ dev('seq','SEQUENCER SETTINGS','#ff9a3c',[
  ['loop','loop transport',0,1,0,{tog:1}],
 ],'Locked tempo is on while recording (box above) so the bar ruler and click stay steady. Free follows the data density, as in the data rack.');
 
-DEV.forEach(d=>{if(/^(in1|in2|bassPlay|pad|keys|play|route|hope|seq)$/.test(d.id))d.play=true});
+DEV.forEach(d=>{if(/^(in1|in2|bassPlay|pad|keys|synth|play|route|hope|seq)$/.test(d.id))d.play=true});
 
-export const PLAYIDS=new Set(['in1','in2','bassPlay','pad','keys']);
+export const PLAYIDS=new Set(['in1','in2','bassPlay','pad','keys','synth']);

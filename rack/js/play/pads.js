@@ -9,7 +9,8 @@ import { clamp, esc } from '../core/util.js';
 import { mtofP, noteName, scaleNotes } from './notes.js';
 import { T, curPos, sess } from './sequencer.js';
 import { A, RP, say } from './shared.js';
-import { HOPEFUL, PATCHES, keysVoice } from './sounds.js';
+import { HOPEFUL, PATCHES, SYNTH_PATCH, keysVoice } from './sounds.js';
+import { synthAllOff, synthBend, synthMod, synthOff, synthPress, synthSustain } from './synth.js';
 import { fireChange } from '../ui/controls.js';
 import { $, dh } from '../ui/dom.js';
 /* @end-auto-imports */
@@ -35,6 +36,7 @@ export function voice(bus,midi,vel,t){
 export function bumpH(a){if(E('hope.on')>0&&a>0){state.H=Math.min(1,state.H+a);state.hopeLast=performance.now()/1000}}
 
 export function noteOn(midi,vel,src,opt){
+  if(vel<=0){if(src==='keys')synthOff(midi);return true}                            // a recorded note-off (CONTROL lane)
   if(!state.ctx||!A.built||state.ctx.state!=='running'){say('Press POWER ON first.');return false}
   if(src==='keys')keysVoice(midi,vel,state.ctx.currentTime+0.005);else voice('pad',midi,vel,state.ctx.currentTime+0.005);
   HITS.push({src,midi,vel,t:state.ctx.currentTime,replay:!!(opt&&opt.replay)});if(HITS.length>300)HITS.shift();
@@ -72,16 +74,21 @@ export function buildInstruments(){
     if(!black){b.innerHTML=pc===0?'C'+(Math.floor((48+m)/12)-1):''}}
   const whites=keys.filter(k=>k.className==='w');whites.forEach(k=>kb.appendChild(k));
   keys.filter(k=>k.className==='b').forEach(k=>{const m=+k.dataset.m,wi=whites.findIndex(w=>+w.dataset.m===m-1);k.style.left=((wi+1)/whites.length*100)+'%';kb.appendChild(k)});
-  KEYS.el=keys;keys.forEach(b=>{b.onpointerdown=e=>{e.preventDefault();keyHit(48+(+b.dataset.m),E('keys.vel'))}});
+  KEYS.el=keys;keys.forEach(b=>{b.onpointerdown=e=>{e.preventDefault();keyHit(48+(+b.dataset.m),E('keys.vel'))};b.onpointerup=b.onpointerleave=b.onpointercancel=()=>keyRelease(48+(+b.dataset.m))});
   const row=document.createElement('div');row.className='pr-row';row.innerHTML='<i id="pr-midiled" class="midiled" title="MIDI signal: grey = no device, amber = device connected, green flash = a message arrived" aria-hidden="true"></i><button id="pr-midi" type="button">ENABLE MIDI</button><select id="pr-midisel" aria-label="MIDI input device" hidden></select><span class="pr-vel" title="velocity of the last note" aria-hidden="true"><i id="pr-midivel"></i></span><span id="pr-midistat" class="pr-stat" role="status">Optional: play it from a hardware MIDI keyboard (note-on only; voices decay on their own).</span>';
   const pr=document.createElement('div');pr.className='pr-row kpatch';pr.setAttribute('role','group');pr.setAttribute('aria-label','Keyboard sound');
-  pr.innerHTML='<span>SOUND</span>'+PATCHES.map((n,i)=>`${i===HOPEFUL?'<span class="kp-sep" aria-hidden="true">|</span>':''}<button type="button" data-p="${i}" class="${i>=HOPEFUL?'conf':''}" aria-pressed="${i===0}">${n.toUpperCase()}</button>`).join('');
+  pr.innerHTML='<span>SOUND</span>'+PATCHES.map((n,i)=>`${i===HOPEFUL||i===SYNTH_PATCH?'<span class="kp-sep" aria-hidden="true">|</span>':''}<button type="button" data-p="${i}" class="${i===SYNTH_PATCH?'syn':i>=HOPEFUL?'conf':''}" aria-pressed="${i===0}">${n.toUpperCase()}</button>`).join('');
   pr.onclick=e=>{const b=e.target.closest('button[data-p]');if(!b)return;const u=ui['keys.patch'];u.sel.value=b.dataset.p;u.sel.dispatchEvent(new Event('change'));u.sel.dispatchEvent(new Event('input'));paintPatch()};
   kd.querySelector('.dh').after(row,pr,kb);$('#pr-midi').onclick=enableMidi;
 }
 
 export const KEYS={el:[]};
 
+/* a key (or MIDI note) goes up: ends held synth notes, and is recorded in the CONTROL lane so a replay lets go too */
+export function keyRelease(midi){
+  const m=midi+12*(E('keys.oct')|0);synthOff(m);
+  if(state.ctx&&T.recOn&&sess.ctl.rec)sess.ctl.ev.push({t:curPos(),n:[m,0,'keys'],d:state.dataT});
+}
 export function keyHit(midi,vel,fromMidi){
   const m=midi+12*(E('keys.oct')|0);const el=KEYS.el[midi-48];if(el){el.classList.add('on');setTimeout(()=>el.classList.remove('on'),180)}
   noteOn(m,vel,'keys');
@@ -99,7 +106,12 @@ export function midiFlash(d){
 }
 export function midiLed(n){[$('#pr-midiled'),$('#hd-midiled')].forEach(l=>{if(l)l.dataset.state=n?'ready':'off'})}
 export function midiIn(d,name,st){
-  midiFlash(d);const [s,n,v]=d;if((s&0xF0)!==0x90||v<=0)return;
+  midiFlash(d);const [s,n,v]=d,k=s&0xF0;
+  if(k===0x80||(k===0x90&&v===0)){keyRelease(n);return}                           // note off
+  if(k===0xB0){if(n===64)synthSustain(v>=64);else if(n===1)synthMod(v/127);else if(n===123||n===120)synthAllOff();return}
+  if(k===0xE0){synthBend(n,v);return}                                               // pitch bend (two 7-bit bytes)
+  if(k===0xD0){synthPress(n/127);return}                                            // channel aftertouch
+  if(k!==0x90||v<=0)return;
   const lbl=`${name}: ${noteName(n)} vel ${v}`;
   if(state.ctx&&state.ctx.state==='running'&&A.built){st.textContent=lbl;st.className='pr-stat';keyHit(n,v/127,true);return}
   if(navigator.userActivation&&navigator.userActivation.hasBeenActive){
