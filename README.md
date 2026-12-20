@@ -56,6 +56,7 @@ Rules that keep it working: mutable top-level values live in `core/state.js` (`s
 | `rack/index.html`, `rack/css/`, `rack/js/`, `rack/data.json` | The web app (page, styles, ES modules; no build step) and its packed day of data |
 | `data/` | Raw GDELT files and casualty counts (git-ignored) |
 | `filter_gdelt.py`, `filter.json` | Filters a daily file to sonification items (mute US, tiers, merging) |
+| `update_day.py` | Download + casualty counts + pack for one day, in one command |
 | `pack_data.py` | Packs a day into `rack/data.json` |
 | `tools/serve.py` | The local server of the VS Code task (static files, no browser caching, so edited modules reload) |
 | `fetch_gkg_counts.py` | Gets casualty counts per article from GDELT GKG |
@@ -78,6 +79,8 @@ Press POWER ON (browsers need a click before audio). Then:
 - Presets: Default, Dread, March, Ambient, Only drone, Fast replay. `save A` / `load A` keep a setup in the browser.
 
 ## Update to a new day
+**One command:** task **Data: update to newest day** (or `python3 update_day.py [YYYYMMDD] [--no-counts] [--force]`). It downloads the GDELT daily file (https, no key), fetches the casualty counts, and packs `rack/data.json`; finished steps are skipped, so an interrupted run continues. Run it each morning (GDELT publishes a day's file the next morning, UTC). The manual steps below do the same one by one.
+
 1. Download a GDELT 1.0 daily events file and unzip it into `data/` as `YYYYMMDD.export.CSV` (the usual address is `http://data.gdeltproject.org/events/YYYYMMDD.export.CSV.zip`; check against how you got your first one).
 2. Optional casualty counts, task **Data: fetch casualty counts (GKG)**, or
    `python3 fetch_gkg_counts.py YYYYMMDD data/YYYYMMDD.export.CSV data/casualties_YYYYMMDD.csv --sample`

@@ -7,6 +7,8 @@
   "tasks": [
     { "label": "Rack: serve on http://localhost:8000", "type": "shell", "command": "python3 tools/serve.py 8000 rack",
       "isBackground": true, "problemMatcher": [], "presentation": { "panel": "dedicated" } },
+    { "label": "Data: update to newest day (download + counts + pack)", "type": "shell", "command": "python3 update_day.py", "problemMatcher": [] },
+    { "label": "Data: update a given day (download + counts + pack)", "type": "shell", "command": "python3 update_day.py ${input:day}", "problemMatcher": [] },
     { "label": "Data: fetch casualty counts (GKG)", "type": "shell",
       "command": "python3 fetch_gkg_counts.py ${input:day} data/${input:day}.export.CSV data/casualties_${input:day}.csv --sample", "problemMatcher": [] },
     { "label": "Data: pack day into rack/data.json", "type": "shell",
