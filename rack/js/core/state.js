@@ -1,5 +1,3 @@
-/* @auto-imports */
-/* @end-auto-imports */
 /* Shared mutable state of the rack. Modules cannot reassign imported bindings, so every
    reassigned top-level variable lives here as a property of `state`. */
 export const state={

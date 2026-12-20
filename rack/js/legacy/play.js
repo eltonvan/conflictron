@@ -1,6 +1,14 @@
 /* @auto-imports */
+import { devs, fx } from '../audio/engine.js';
+import { SCALE, scaleIvs } from '../audio/scale.js';
+import { hooks } from '../core/hooks.js';
+import { toN } from '../core/params.js';
+import { E, PD, base, mod, ui } from '../core/registry.js';
 import { state } from '../core/state.js';
-import { $, E, PD, SCALE, base, clamp, devs, esc, fireChange, fx, hooks, jumpTo, mod, scaleIvs, syncUI, toN, ui } from './data.js';
+import { $, clamp, esc } from '../core/util.js';
+import { jumpTo } from '../data/feeds.js';
+import { fireChange } from '../ui/controls.js';
+import { syncUI } from '../ui/rack-builder.js';
 /* @end-auto-imports */
 export const NN=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
 export const noteName=m=>NN[((m%12)+12)%12]+(Math.floor(m/12)-1);
