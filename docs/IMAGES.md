@@ -1,11 +1,11 @@
 # Hope-ladder images (video screen)
 
-Generated, not photographed: abstract, symbolic pictures with no people, no violence and no real places or events. They are
+Generated, not photographed: painterly scenes (landscape, weather, light, objects, animals) that run both ways, from dread and despair to joy and hope, with no people, no violence and no real places or events. They are
 only a backdrop for the video screen (source IMAGES, see docs/SOUND_MAPPING.md): the waveform and faint data motifs are drawn over them.
 
 ## Ladder
-`prompts/ladder.json` defines 9 steps. `step_0` is the darkest, `step_8` the most hopeful: void, ash, cold, rubble-dust, thaw,
-dawn, green, warm, open. Each step has 3 prompt variants, cycled over its images (12 per step by default). Shared words
+`prompts/ladder.json` defines 9 steps. `step_0` is the darkest, `step_8` the most joyful: dread, despair, cold, rubble-dust, thaw,
+dawn, green, warm, joy. Each step has 4 prompt variants, cycled over its images (12 per step by default). Shared words
 (`style`) and one negative prompt are added to every image.
 
 ## Generate
@@ -26,5 +26,4 @@ released under the CreativeML OpenRAIL-M licence, which allows non-commercial an
 project's own output. A better checkpoint would be a download, which needs your OK first.
 
 ## Known limits
-SD 1.5 does not make true darkness or clean abstraction: the darkest steps come out as flat grey haze, which works as a
-backdrop. Resolution is 768x448; the screen renderer scales and adds grain.
+The first version (abstract gradients) came out as flat grey haze and was replaced by concrete painted scenes. SD 1.5 sometimes ignores 'dark' (a blue sky behind burnt trees); regenerate single steps with `--steps` after editing prompts. Resolution is 768x448; the screen renderer scales and adds grain.

@@ -1,24 +1,99 @@
 {
-  "_about": "Hope ladder for the video screen: step_0 is the darkest, step_8 the most hopeful. Abstract and symbolic only: no people, no violence, no real places or events. Shared words are added to every prompt.",
-  "model": "v1-5-pruned-emaonly.safetensors",
-  "size": [768, 448],
-  "steps": 24,
-  "cfg": 7.0,
-  "sampler": "euler_ancestral",
-  "scheduler": "normal",
-  "images_per_step": 12,
-  "base_seed": 20261220,
-  "style": "abstract, painterly, soft grain, wide composition, quiet, contemplative, no text",
-  "negative": "people, person, face, hands, soldier, weapon, gun, blood, corpse, explosion, fire, flag, map, text, letters, watermark, logo, signature, frame, border, cartoon, photo of a city, low quality, blurry, deformed",
-  "ladder": [
-    {"name": "void",      "prompts": ["near total darkness, a faint cold grey smear far away, heavy black fog", "deep black field with a single dim grey vertical line, ash dust in the air", "dark charcoal gradient, dense smoke without fire, barely visible texture"]},
-    {"name": "ash",       "prompts": ["falling ash in a grey-brown haze, dim brown light, empty space", "charcoal and umber clouds, slow drifting ash, low muted light", "burnt-paper texture in darkness, faint copper glow at the edge"]},
-    {"name": "cold",      "prompts": ["cold blue-grey fog over still dark water, no horizon", "frozen grey field under dull steel sky, thin mist", "slate blue shapes dissolving in damp air, very low contrast"]},
-    {"name": "rubble-dust","prompts": ["dust settling in a still beam of dim light, soft geometric shadows, no objects", "heavy haze with pale dust lines in a dim room-like space, empty", "stacked dark rectangles dissolving in dust, muted ochre and grey"]},
-    {"name": "thaw",      "prompts": ["pale grey light breaking through thick clouds, a thin brighter line", "melting frost patterns, faint silver and blue, slow", "washed-out dawn behind dense mist, quiet and cold"]},
-    {"name": "dawn",      "prompts": ["first soft light on an empty plain, pale gold and blue, long shadows of nothing", "misty valley with a faint warm glow at the horizon, abstract shapes", "dim amber light spreading through grey haze"]},
-    {"name": "green",     "prompts": ["tiny green shoots as abstract brush marks in pale light, soft focus", "muted green and gold wash, gentle texture of growth, calm", "moss-like soft colour fields with warm light from the left"]},
-    {"name": "warm",      "prompts": ["warm golden light filling an empty open space, soft haze, gentle", "honey and rose tones in slow flowing clouds, calm", "sunlit mist with wide soft colour bands, peaceful"]},
-    {"name": "open",      "prompts": ["bright open sky with soft white and gold light, wide, airy, hopeful", "luminous pale blue and warm yellow gradient, gentle clouds, space to breathe", "radiant dawn colours flowing across a wide quiet landscape of pure colour"]}
-  ]
+ "_about": "Ladder for the video screen, both directions: step_0 is dread and despair, step_4 is the turning point, step_8 is joy and hope. Concrete painterly scenes (landscapes, weather, light, objects, animals), but no people, no violence, no real places or events. Shared words are added to every prompt.",
+ "model": "v1-5-pruned-emaonly.safetensors",
+ "size": [
+  768,
+  448
+ ],
+ "steps": 24,
+ "cfg": 7.0,
+ "sampler": "euler_ancestral",
+ "scheduler": "normal",
+ "images_per_step": 12,
+ "base_seed": 20261220,
+ "style": "expressive oil painting, rich colour and texture, strong composition, cinematic wide landscape, visible brush strokes, no text",
+ "negative": "people, person, face, hands, crowd, soldier, weapon, gun, blood, corpse, explosion, flag, map, text, letters, watermark, logo, signature, frame, border, cartoon, flat gradient, empty, blank, low quality, blurry, deformed",
+ "ladder": [
+  {
+   "name": "dread",
+   "prompts": [
+    "a black sun hanging over a dead burnt forest, charred trunks, ash sky, heavy dread",
+    "huge storm wall of black clouds over a flat dark plain, single dead tree, lightning-less menace",
+    "endless dark flooded corridor of concrete columns, black water, one cold light far away",
+    "a crow-black sky over a ruined empty city skyline in silhouette, smoke columns, no light"
+   ]
+  },
+  {
+   "name": "despair",
+   "prompts": [
+    "cracked dry riverbed under a dull brown sky, dead branches, hopelessness",
+    "abandoned empty street of collapsed grey buildings in dust, broken windows, desolate, overcast",
+    "a lone rusted swing in a grey ash-covered field, dead grass, heavy silence",
+    "withered black sunflowers bowing in grey rain, mud, grief"
+   ]
+  },
+  {
+   "name": "cold",
+   "prompts": [
+    "frozen grey sea under steel sky, ice shards, bleak and lonely",
+    "empty winter fields at dusk, bare black trees, blue cold mist, melancholy",
+    "a dark lake with a single sinking boat silhouette, cold fog",
+    "a long empty railway track into grey mist, snow, loneliness"
+   ]
+  },
+  {
+   "name": "rubble-dust",
+   "prompts": [
+    "dust-filled shafts of dim light through a broken roof, empty hall, ochre haze",
+    "a collapsed wall with a single weed growing through the rubble, dim amber dust",
+    "child's toy bear left on grey rubble, dust in the air, no people, sorrow",
+    "dark ruined arches against a brown hazy sky, a tiny pale light behind them"
+   ]
+  },
+  {
+   "name": "thaw",
+   "prompts": [
+    "a crack of pale silver light breaking through heavy grey clouds over dark hills",
+    "ice melting on a still river, first reflections of sky, pale blue and silver",
+    "rain stopping, wet streets of an empty town shining in a thin beam of light",
+    "a single small candle flame in a dark window, quiet, hope beginning"
+   ]
+  },
+  {
+   "name": "dawn",
+   "prompts": [
+    "first sunrise over misty valley, pale gold and rose light on distant hills",
+    "a tiny green shoot pushing through cracked grey earth, dawn light, macro",
+    "a white bird flying low over calm grey water at sunrise, warm horizon",
+    "a lit path through fog leading to a warm glow, birch trees"
+   ]
+  },
+  {
+   "name": "green",
+   "prompts": [
+    "spring meadow with wildflowers after rain, fresh green, soft morning light",
+    "an olive tree in blossom on a sunlit hill, birds, gentle breeze",
+    "a stream running clear through green moss and ferns, sunbeams",
+    "young orchard in bloom with petals drifting, warm light"
+   ]
+  },
+  {
+   "name": "warm",
+   "prompts": [
+    "golden wheat field at sunset, warm honey light, swallows in the sky, peaceful",
+    "a table laid outdoors with fruit and bread under a vine pergola, golden afternoon, nobody there",
+    "a flock of white doves rising into a rose and gold evening sky",
+    "a warm lit village-like cluster of lanterns glowing over a quiet harbour at dusk, joyful"
+   ]
+  },
+  {
+   "name": "joy",
+   "prompts": [
+    "a sunflower field under a brilliant blue sky, radiant, jubilant colours",
+    "paper kites and bunting flying in a bright summer sky over green hills, celebration, no people",
+    "a rainbow over a sparkling sea, sunlit waves, exuberant joy",
+    "fireworks of colour and confetti petals bursting in a golden sunrise sky, festive, bright"
+   ]
+  }
+ ]
 }
