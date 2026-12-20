@@ -30,6 +30,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await page.goto(url, { waitUntil: 'networkidle' });
   await page.waitForFunction(() => /loaded/.test(document.querySelector('#status').textContent), null, { timeout: 15000 });
 
+  // the page keeps no globals any more: alias everything on window.rack (live getters) so the checks below can use bare names
+  await page.evaluate(() => { for (const k of Object.keys(Object.getOwnPropertyDescriptors(window.rack))) if (!(k in window)) Object.defineProperty(window, k, { configurable: true, get: () => window.rack[k], set: v => { window.rack[k] = v; } }); });
   console.log('1. pitch tracker (YIN), synthesized tones');
   const yin = await page.evaluate(() => {
     const sp = PLAYRACK.trackerSpec(48000), sr = sp.sd, N = sp.N, d = new Float32Array(sp.tauMax + 2), out = { tones: [], weak: [], saw: [] };

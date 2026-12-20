@@ -932,6 +932,10 @@ $('#power').onclick=async()=>{if(!DATA)return;try{if(!ctx)initAudio();await ctx.
   }catch(e){$('#status').textContent='audio could not start: '+e.message}};
 $('#play').onclick=()=>{playing=!playing;$('#play').textContent=playing?'PAUSE':'PLAY'};
 setInterval(()=>{if(running&&ctx&&ctx.state==='running')schedule()},25);
+/* test / debug access (the tests and tests/baseline.js use only this object) */
+window.rack={DEV,PD,base,mod,eff,ui,PRESETS,DEFMOD,SRC,KINDS,hooks,SCALE,scaleIvs,muted,E,toN,fromN,jumpTo,updateSources,computeEff,initAudio,fireEvent,kick,shaker,controlTick,
+  get DATA(){return DATA},get ctx(){return ctx},get devs(){return devs},get fx(){return fx},get srcVal(){return srcVal},get rootMidi(){return rootMidi},get curBpm(){return curBpm},
+  setSolo(id){solo=id},setBpm(b){curBpm=b}};
 boot();
 </script>
 <script>
