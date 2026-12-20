@@ -1,5 +1,5 @@
 {
- "_about": "Ladder for the video screen, both directions: step_0 is dread and despair, step_4 is the turning point, step_8 is joy and hope. Concrete painterly scenes (landscapes, weather, light, objects, animals), but no people, no violence, no real places or events. Shared words are added to every prompt.",
+ "_about": "Ladder for the video screen, both directions: step_0 is dread and despair, step_4 the turning point, step_8 joy and hope. Fully abstract and non-representational: colour, form, texture, gesture and rhythm carry the feeling. No recognisable objects, landscapes, people or places. Shared words are added to every prompt.",
  "model": "v1-5-pruned-emaonly.safetensors",
  "size": [
   768,
@@ -11,88 +11,88 @@
  "scheduler": "normal",
  "images_per_step": 12,
  "base_seed": 20261220,
- "style": "expressive oil painting, rich colour and texture, strong composition, cinematic wide landscape, visible brush strokes, no text",
- "negative": "people, person, face, hands, crowd, soldier, weapon, gun, blood, corpse, explosion, flag, map, text, letters, watermark, logo, signature, frame, border, cartoon, flat gradient, empty, blank, low quality, blurry, deformed",
+ "style": "non-representational abstract expressionist painting, gestural brushwork, palette knife, layered paint texture, bold composition, rich colour, no recognisable objects, no text",
+ "negative": "people, person, face, hands, animal, bird, tree, flower, sun, sky, horizon, landscape, building, city, house, road, water, boat, object, toy, flag, map, text, letters, watermark, logo, signature, frame, border, photo, realistic, cartoon, flat gradient, blank, low quality, blurry",
  "ladder": [
   {
    "name": "dread",
    "prompts": [
-    "a black sun hanging over a dead burnt forest, charred trunks, ash sky, heavy dread",
-    "huge storm wall of black clouds over a flat dark plain, single dead tree, lightning-less menace",
-    "endless dark flooded corridor of concrete columns, black water, one cold light far away",
-    "a crow-black sky over a ruined empty city skyline in silhouette, smoke columns, no light"
+    "heavy black and oxblood masses pressing down on a thin sliver of sickly green, jagged diagonal slashes, crushing weight",
+    "sharp black angular shards radiating from a dark centre on deep crimson-black ground, violent scraped paint, menace",
+    "towering dark vertical slabs of charcoal and rust leaning inward, cracked textured surface, claustrophobic",
+    "a swirling black vortex of thick paint with bruised purple and acid yellow edges, turbulent, ominous"
    ]
   },
   {
    "name": "despair",
    "prompts": [
-    "cracked dry riverbed under a dull brown sky, dead branches, hopelessness",
-    "abandoned empty street of collapsed grey buildings in dust, broken windows, desolate, overcast",
-    "a lone rusted swing in a grey ash-covered field, dead grass, heavy silence",
-    "withered black sunflowers bowing in grey rain, mud, grief"
+    "dripping grey and brown vertical streaks sliding down a dull surface, drained colour, heavy sorrow",
+    "fragmented broken planes of dirty ochre, slate and black, scattered and disconnected, cracked paint",
+    "a small pale smudge sinking in a vast dark muddy field of scraped grey-brown layers, isolation",
+    "thin dark scratched lines over a bruised grey-violet wash, exhausted, worn and eroded surface"
    ]
   },
   {
    "name": "cold",
    "prompts": [
-    "frozen grey sea under steel sky, ice shards, bleak and lonely",
-    "empty winter fields at dusk, bare black trees, blue cold mist, melancholy",
-    "a dark lake with a single sinking boat silhouette, cold fog",
-    "a long empty railway track into grey mist, snow, loneliness"
+    "large cold slabs of steel blue and grey, hard edges, empty space between them, frozen stillness",
+    "icy blue-white shards and splinters over a dark navy field, brittle, glassy, sharp",
+    "muted teal and slate horizontal bands, thin and distant, vast silence, minimal",
+    "pale blue-grey field with a single dark vertical crack, cold quiet, tension"
    ]
   },
   {
    "name": "rubble-dust",
    "prompts": [
-    "dust-filled shafts of dim light through a broken roof, empty hall, ochre haze",
-    "a collapsed wall with a single weed growing through the rubble, dim amber dust",
-    "child's toy bear left on grey rubble, dust in the air, no people, sorrow",
-    "dark ruined arches against a brown hazy sky, a tiny pale light behind them"
+    "stacked broken rectangles in ochre, umber and charcoal with dusty scumbled edges, collapsing geometry",
+    "soft haze of beige and brown pigment particles drifting over dark fragments, settling",
+    "overlapping translucent grey and sand planes, dim light behind them, worn texture",
+    "scattered small dark squares and dust-coloured dabs on a dim amber ground, slow settling"
    ]
   },
   {
    "name": "thaw",
    "prompts": [
-    "a crack of pale silver light breaking through heavy grey clouds over dark hills",
-    "ice melting on a still river, first reflections of sky, pale blue and silver",
-    "rain stopping, wet streets of an empty town shining in a thin beam of light",
-    "a single small candle flame in a dark window, quiet, hope beginning"
+    "a thin line of pale silver light cutting through heavy grey masses, first opening",
+    "soft silver-blue shapes loosening and melting into each other, drips of light, tentative",
+    "a small warm amber glow in the middle of a large dark cool field, a flicker",
+    "pale grey and pearl colour fields with slight warm edges, easing, exhale"
    ]
   },
   {
    "name": "dawn",
    "prompts": [
-    "first sunrise over misty valley, pale gold and rose light on distant hills",
-    "a tiny green shoot pushing through cracked grey earth, dawn light, macro",
-    "a white bird flying low over calm grey water at sunrise, warm horizon",
-    "a lit path through fog leading to a warm glow, birch trees"
+    "pale gold and rose washes rising from the bottom of a misty blue-grey field, soft emergence",
+    "delicate translucent layers of peach, pale gold and lavender, gentle upward movement",
+    "a thin curved arc of warm light over soft blue-grey masses, quiet beginning",
+    "small green-gold flecks emerging in a soft pink-grey haze, tender"
    ]
   },
   {
    "name": "green",
    "prompts": [
-    "spring meadow with wildflowers after rain, fresh green, soft morning light",
-    "an olive tree in blossom on a sunlit hill, birds, gentle breeze",
-    "a stream running clear through green moss and ferns, sunbeams",
-    "young orchard in bloom with petals drifting, warm light"
+    "fresh viridian and lime strokes growing upward in loose rhythmic marks, light background",
+    "layered soft greens and yellows with flowing curved brushwork, calm growth",
+    "dappled patches of emerald, gold and white, light and airy, rhythmic dabs",
+    "green and warm yellow ribbons interweaving, gentle movement, optimistic"
    ]
   },
   {
    "name": "warm",
    "prompts": [
-    "golden wheat field at sunset, warm honey light, swallows in the sky, peaceful",
-    "a table laid outdoors with fruit and bread under a vine pergola, golden afternoon, nobody there",
-    "a flock of white doves rising into a rose and gold evening sky",
-    "a warm lit village-like cluster of lanterns glowing over a quiet harbour at dusk, joyful"
+    "glowing honey, amber and rose colour fields blending softly, warm radiance",
+    "large soft orbs of gold and coral overlapping with creamy translucent edges, generous warmth",
+    "flowing curved bands of apricot, rose and saffron, smooth and calm, embracing",
+    "warm orange and pink circular forms rising in a golden haze, gentle, content"
    ]
   },
   {
    "name": "joy",
    "prompts": [
-    "a sunflower field under a brilliant blue sky, radiant, jubilant colours",
-    "paper kites and bunting flying in a bright summer sky over green hills, celebration, no people",
-    "a rainbow over a sparkling sea, sunlit waves, exuberant joy",
-    "fireworks of colour and confetti petals bursting in a golden sunrise sky, festive, bright"
+    "exuberant bursts of saturated yellow, turquoise, magenta and orange, dancing strokes, confetti-like dabs",
+    "spiralling rainbow ribbons of bright colour on white, energetic and playful, rhythm",
+    "radiating burst of golden yellow and sky blue strokes from a bright centre, jubilant",
+    "bold bright colour blocks and curves in lively syncopated rhythm, vibrant, celebration"
    ]
   }
  ]

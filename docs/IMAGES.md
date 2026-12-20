@@ -1,6 +1,6 @@
 # Hope-ladder images (video screen)
 
-Generated, not photographed: painterly scenes (landscape, weather, light, objects, animals) that run both ways, from dread and despair to joy and hope, with no people, no violence and no real places or events. They are
+Generated, not photographed: fully abstract, non-representational paintings (colour, form, texture, gesture) that run both ways, from dread and despair to joy and hope, with no recognisable objects, people or places. They are
 only a backdrop for the video screen (source IMAGES, see docs/SOUND_MAPPING.md): the waveform and faint data motifs are drawn over them.
 
 ## Ladder
@@ -26,4 +26,4 @@ released under the CreativeML OpenRAIL-M licence, which allows non-commercial an
 project's own output. A better checkpoint would be a download, which needs your OK first.
 
 ## Known limits
-The first version (abstract gradients) came out as flat grey haze and was replaced by concrete painted scenes. SD 1.5 sometimes ignores 'dark' (a blue sky behind burnt trees); regenerate single steps with `--steps` after editing prompts. Resolution is 768x448; the screen renderer scales and adds grain.
+Earlier versions: flat gradients (grey haze), then figurative painted scenes; both were replaced by gestural abstract painting. SD 1.5 sometimes ignores 'dark' (a blue sky behind burnt trees); regenerate single steps with `--steps` after editing prompts. Resolution is 768x448; the screen renderer scales and adds grain.
