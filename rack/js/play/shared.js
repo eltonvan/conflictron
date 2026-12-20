@@ -1,5 +1,5 @@
 /* @auto-imports */
-import { $ } from '../core/util.js';
+import { $ } from '../ui/dom.js';
 /* @end-auto-imports */
 export const A={ready:false,wk:null,nch:0,stream:null,split:null,hwLabel:'',trackerMode:'none'};
 

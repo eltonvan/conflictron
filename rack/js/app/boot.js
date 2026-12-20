@@ -4,8 +4,8 @@ import { buildIR, initAudio } from '../audio/engine.js';
 import { schedule } from '../audio/events.js';
 import { E, base, ui } from '../core/registry.js';
 import { state } from '../core/state.js';
-import { $ } from '../core/util.js';
 import { jumpTo } from '../data/feeds.js';
+import { $ } from '../ui/dom.js';
 import { applyPresetNoAudio, buildPresets } from '../ui/presets.js';
 import { buildRack } from '../ui/rack-builder.js';
 /* @end-auto-imports */

@@ -6,8 +6,6 @@ export const MODES={phrygian:[0,1,3,5,7,8,10],aeolian:[0,2,3,5,7,8,10],dorian:[0
 
 export const SCALE={root:36,mode:'phrygian'};
 
-window.SCALE=SCALE;
-
 export const scaleIvs=()=>MODES[SCALE.mode]||MODES.phrygian;
 
 export const mtof=m=>440*Math.pow(2,(m-69)/12);

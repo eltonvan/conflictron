@@ -1,11 +1,11 @@
 /* @auto-imports */
 import { PD, base, mod } from '../core/registry.js';
 import { state } from '../core/state.js';
-import { $ } from '../core/util.js';
 import { jumpTo } from '../data/feeds.js';
 import { noteOn } from './pads.js';
 import { T, armed, laneAudible, sess } from './sequencer.js';
 import { RP, ST } from './shared.js';
+import { $ } from '../ui/dom.js';
 import { syncUI } from '../ui/rack-builder.js';
 /* @end-auto-imports */
 export const KEYS_NO_REC=k=>k.startsWith('seq.');

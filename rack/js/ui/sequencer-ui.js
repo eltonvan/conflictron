@@ -2,7 +2,8 @@
 import { hooks } from '../core/hooks.js';
 import { base } from '../core/registry.js';
 import { state } from '../core/state.js';
-import { $, clamp, hhmm } from '../core/util.js';
+import { clamp, hhmm } from '../core/util.js';
+import { $ } from './dom.js';
 import { fit } from './map.js';
 /* @end-auto-imports */
 export const seqUI=(()=>{

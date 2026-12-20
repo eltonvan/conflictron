@@ -7,7 +7,8 @@
     "baseline": "node baseline.js",
     "baseline:update": "node baseline.js --update",
     "look": "node lib/cmpshot.js ../../old-rack ../rack",
-    "lint": "cd .. && tests/node_modules/.bin/eslint rack/js"
+    "lint": "cd .. && tests/node_modules/.bin/eslint rack/js",
+    "unit": "node --test unit/"
   },
   "dependencies": {
     "playwright-core": "^1.50.0"

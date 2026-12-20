@@ -15,6 +15,7 @@ import { kick } from '../devices/pulse.js';
 import { shaker } from '../devices/shaker.js';
 /* @end-auto-imports */
 /* Test / debug access: the tests and tests/baseline.js use only this object. */
+window.SCALE=SCALE; window.HOPE=0;
 window.rack={DEV,PD,base,mod,eff,ui,PRESETS,DEFMOD,SRC,KINDS,hooks,SCALE,scaleIvs,muted,E,toN,fromN,jumpTo,updateSources,computeEff,initAudio,fireEvent,kick,shaker,controlTick,
   get DATA(){return state.DATA},get ctx(){return state.ctx},devs,fx,get srcVal(){return state.srcVal},get rootMidi(){return state.rootMidi},get curBpm(){return state.curBpm},
   setSolo(id){state.solo=id},setBpm(b){state.curBpm=b}};

@@ -1,8 +1,8 @@
 /* @auto-imports */
 import { base } from '../core/registry.js';
 import { state } from '../core/state.js';
-import { $ } from '../core/util.js';
 import { A, ST, stat } from './shared.js';
+import { $ } from '../ui/dom.js';
 import { syncUI } from '../ui/rack-builder.js';
 /* @end-auto-imports */
 export const LS='conflictrack.playrack.device';

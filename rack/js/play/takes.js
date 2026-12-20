@@ -1,11 +1,11 @@
 /* @auto-imports */
 import { E } from '../core/registry.js';
-import { $ } from '../core/util.js';
 import { addClip, sess, stopT } from './sequencer.js';
 import { say } from './shared.js';
 import { showClip } from './timeline.js';
 import { parseWav, wavBytes } from './wav.js';
 import { zipBytes } from './zip.js';
+import { $ } from '../ui/dom.js';
 /* @end-auto-imports */
 export function download(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(a.href)},2000)}
 

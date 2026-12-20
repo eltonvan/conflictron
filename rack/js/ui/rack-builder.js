@@ -2,9 +2,10 @@
 import { fmtVal, fromN, toN } from '../core/params.js';
 import { DEV, PD, base, mod, muted, ui } from '../core/registry.js';
 import { state } from '../core/state.js';
-import { $, esc } from '../core/util.js';
+import { esc } from '../core/util.js';
 import { KCOL, KINDS, kindOn } from '../data/kinds.js';
 import { addScrews, makeFader, makeKnob, makeSelect, makeToggle } from './controls.js';
+import { $ } from './dom.js';
 /* @end-auto-imports */
 export const FACE={data:'#5d4a1f',mod:'#4f4a2a',drone:'#1d3566',pulse:'#561a1d',shaker:'#8a7650',strings:'#5c3822',wood:'#24503a',weapons:'#7a2222',bass:'#472a69',sev:'#16120b',fx:'#1c595d',in1:'#34373d',in2:'#34373d',bassPlay:'#34373d',pad:'#3a3226',keys:'#2f3238',play:'#2d3036',route:'#2d3036',hope:'#3a342c',seq:'#2d3036'};
 

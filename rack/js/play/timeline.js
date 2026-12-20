@@ -2,11 +2,12 @@
 import { hooks } from '../core/hooks.js';
 import { E } from '../core/registry.js';
 import { state } from '../core/state.js';
-import { $, clamp } from '../core/util.js';
+import { clamp } from '../core/util.js';
 import { replayStart } from './control-lane.js';
 import { LANES, T, armed, barSec, beatSec, caps, clipById, curPos, laneAudible, play, rew, scheduleClips, sess, sessLen } from './sequencer.js';
 import { download } from './takes.js';
 import { wavBytes } from './wav.js';
+import { $ } from '../ui/dom.js';
 /* @end-auto-imports */
 export const pxS=()=>state.TL.w/state.TL.span, xOf=t=>t*pxS(), tOf=x=>x/pxS();
 

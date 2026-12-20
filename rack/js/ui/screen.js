@@ -2,7 +2,7 @@
 import { fx } from '../audio/engine.js';
 import { SCALE } from '../audio/scale.js';
 import { state } from '../core/state.js';
-import { $ } from '../core/util.js';
+import { $ } from './dom.js';
 import { dots } from './map.js';
 /* @end-auto-imports */
 export const screenDev=(()=>{

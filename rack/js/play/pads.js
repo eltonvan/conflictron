@@ -5,11 +5,12 @@ import { hooks } from '../core/hooks.js';
 import { toN } from '../core/params.js';
 import { E, PD, base, ui } from '../core/registry.js';
 import { state } from '../core/state.js';
-import { $, clamp, dh, esc } from '../core/util.js';
+import { clamp, esc } from '../core/util.js';
 import { mtofP, noteName, scaleNotes } from './notes.js';
 import { T, curPos, sess } from './sequencer.js';
 import { A, RP, say } from './shared.js';
 import { fireChange } from '../ui/controls.js';
+import { $, dh } from '../ui/dom.js';
 /* @end-auto-imports */
 // test log of notes played by pad / keys / replay
 export const PADKEYS=['1','2','3','4','q','w','e','r','a','s','d','f','z','x','c','v'];

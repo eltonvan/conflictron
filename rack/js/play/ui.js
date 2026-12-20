@@ -3,7 +3,7 @@ import { SCALE } from '../audio/scale.js';
 import { hooks } from '../core/hooks.js';
 import { E, ui } from '../core/registry.js';
 import { state } from '../core/state.js';
-import { $, clamp, dh } from '../core/util.js';
+import { clamp } from '../core/util.js';
 import { ctlRecord, replayRun } from './control-lane.js';
 import { KMAP, feeds, hopeTick } from './hope.js';
 import { applyOutput, enableHW, loadWav, refreshDevices } from './input.js';
@@ -14,6 +14,7 @@ import { stripLevel, stripParams } from './strips.js';
 import { loadTake, saveTake } from './takes.js';
 import { showClip } from './timeline.js';
 import { fallbackTrack } from './tracker.js';
+import { $, dh } from '../ui/dom.js';
 /* @end-auto-imports */
 export function buildExtras(){
   const p=dh('play');

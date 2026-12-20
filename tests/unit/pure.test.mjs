@@ -1,0 +1,110 @@
+/* Node unit tests for the pure modules (no DOM, no audio). Run: cd tests && npm run unit */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const R = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'rack', 'js');
+const mod = p => import(path.join(R, p));
+
+const PURE = ['core/util.js', 'core/params.js', 'core/registry.js', 'core/modulation.js', 'core/presets.js', 'core/state.js', 'core/hooks.js',
+  'audio/scale.js', 'data/feeds.js', 'data/kinds.js', 'play/notes.js', 'play/yin.js', 'play/wav.js', 'play/zip.js'];
+
+test('pure modules touch neither the DOM nor the audio API', () => {
+  for (const f of PURE) {
+    const src = fs.readFileSync(path.join(R, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    assert.doesNotMatch(src, /(^|[^.\w'])(window|document|navigator|localStorage|AudioContext|requestAnimationFrame|AudioWorkletNode)\b/, f);
+  }
+});
+
+test('every module imports only files that exist', () => {
+  const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(d, e.name)) : e.name.endsWith('.js') ? [path.join(d, e.name)] : []);
+  for (const f of walk(R)) for (const m of fs.readFileSync(f, 'utf8').matchAll(/from '(\.[^']+)'|import '(\.[^']+)'/g))
+    assert.ok(fs.existsSync(path.resolve(path.dirname(f), m[1] || m[2])), `${path.relative(R, f)} imports ${m[1] || m[2]}`);
+});
+
+test('util: clamp, lerp, hash', async () => {
+  const { clamp, lerp, hash, hhmm } = await mod('core/util.js');
+  assert.equal(clamp(5, 0, 1), 1); assert.equal(clamp(-5, 0, 1), 0); assert.equal(clamp(0.3, 0, 1), 0.3);
+  assert.equal(lerp(10, 20, 0.25), 12.5);
+  assert.equal(hash(12345), hash(12345)); assert.notEqual(hash(1), hash(2)); assert.ok(hash(7) >= 0 && hash(7) < 1);
+  assert.equal(hhmm(0), '00:00'); assert.equal(hhmm(754), '12:34'); assert.equal(hhmm(1440 + 5), '00:05');
+});
+
+test('params: toN and fromN are inverse, log and linear, with steps', async () => {
+  const { toN, fromN } = await mod('core/params.js');
+  const lin = { min: 0, max: 10, o: {} }, log = { min: 1, max: 1000, o: { log: true } }, step = { min: 0, max: 8, o: { step: 1 } };
+  for (const p of [lin, log]) for (const n of [0, 0.25, 0.5, 1]) assert.ok(Math.abs(toN(p, fromN(p, n)) - n) < 1e-9);
+  assert.equal(fromN(lin, 0.5), 5); assert.ok(Math.abs(fromN(log, 0.5) - Math.sqrt(1000)) < 1e-9);
+  assert.equal(fromN(step, 0.4), 3); assert.equal(fromN(lin, 2), 10); assert.equal(fromN(lin, -1), 0);
+});
+
+test('registry: devices declare parameters once, defaults sit inside their range', async () => {
+  const reg = await mod('core/registry.js');
+  reg.dev('t1', 'TEST', '#fff', [['a', 'a', 0, 1, 0.5], ['b', 'b', 1, 100, 10, reg.L({ unit: 'x' })]], 'note');
+  assert.equal(reg.PD['t1.a'].def, 0.5); assert.equal(reg.base['t1.b'], 10); assert.equal(reg.E('t1.b'), 10);
+  assert.deepEqual(reg.mod['t1.a'], { src: 'none', amt: 0 }); assert.equal(reg.PD['t1.b'].o.log, true);
+  for (const k of Object.keys(reg.PD)) assert.ok(reg.PD[k].def >= reg.PD[k].min && reg.PD[k].def <= reg.PD[k].max, k);
+});
+
+test('modulation: n\' = clamp(n + a*(feed-0.5)), mapped back into the parameter range', async () => {
+  const reg = await mod('core/registry.js'), { computeEff } = await mod('core/modulation.js'), { state } = await mod('core/state.js');
+  reg.dev('t2', 'TEST', '#fff', [['p', 'p', 0, 10, 5]], '');
+  state.srcVal.density = 1;
+  reg.mod['t2.p'] = { src: 'density', amt: 0.4 }; computeEff();
+  assert.ok(Math.abs(reg.eff['t2.p'] - 7) < 1e-9, String(reg.eff['t2.p']));          // 0.5 + 0.4*0.5 = 0.7
+  reg.mod['t2.p'] = { src: 'density', amt: -2 }; computeEff();
+  assert.equal(reg.eff['t2.p'], 0);                                                    // clamped
+  reg.mod['t2.p'] = { src: 'none', amt: 1 }; computeEff();
+  assert.equal(reg.eff['t2.p'], 5);
+});
+
+test('scale maths: root, modes, ladder of notes, folding', async () => {
+  const sc = await mod('audio/scale.js'), nt = await mod('play/notes.js');
+  sc.SCALE.root = 36; sc.SCALE.mode = 'phrygian';
+  assert.deepEqual(sc.scaleIvs(), [0, 1, 3, 5, 7, 8, 10]);
+  const s = sc.scaleList(36, 60); assert.equal(s[0], 36); assert.ok(s.every(m => [0, 1, 3, 5, 7, 8, 10].includes((m - 36) % 12)));
+  sc.SCALE.mode = 'aeolian'; assert.deepEqual(sc.scaleIvs(), [0, 2, 3, 5, 7, 8, 10]);
+  const n = nt.scaleNotes(48, 9); assert.deepEqual(n.slice(0, 8), [48, 50, 51, 53, 55, 56, 58, 60]);
+  assert.equal(sc.mtof(69), 440); assert.ok(Math.abs(sc.mtof(57) - 220) < 1e-9);
+  assert.equal(nt.noteName(60), 'C4'); assert.equal(nt.noteName(61), 'C#4'); assert.equal(nt.noteName(33), 'A1');
+  assert.equal(nt.fold(31), 31); assert.equal(nt.fold(43), 31); assert.equal(nt.fold(30), 42); assert.ok(Math.abs(nt.midiOf(440) - 69) < 1e-9);
+  assert.equal(nt.median([5, 1, 3]), 3);
+});
+
+test('YIN finds the fundamental of synthetic tones within 5 cents', async () => {
+  const { yinDetect, trackerSpec } = await mod('play/yin.js');
+  const sp = trackerSpec(48000), sr = sp.sd, cents = (a, b) => 1200 * Math.log2(a / b), d = new Float32Array(sp.tauMax + 2);
+  const mk = (f, amps) => { const x = new Float32Array(sp.N); for (let i = 0; i < x.length; i++) { let v = 0; amps.forEach((a, k) => { v += a * Math.sin(2 * Math.PI * f * (k + 1) * i / sr); }); x[i] = v; } return x; };
+  for (const f of [41.2, 55, 98, 220, 330]) for (const amps of [[0.5], [0.5, 0.25, 0.17], [0.1, 0.5, 0.35]]) {       // sine, saw-like, weak fundamental
+    const r = yinDetect(mk(f, amps), sr, 28, 450, 0.15, d);
+    assert.ok(Math.abs(cents(r.f, f)) < 5, `${f} Hz ${amps} -> ${r.f}`);
+  }
+  assert.equal(yinDetect(new Float32Array(sp.N), sr, 28, 450, 0.15, d).f, 0);
+});
+
+test('WAV (32-bit float) and zip round trips', async () => {
+  const { wavBytes, parseWav } = await mod('play/wav.js'), { zipBytes, crc32 } = await mod('play/zip.js');
+  const a = Float32Array.from({ length: 100 }, (_, i) => Math.sin(i / 7)), b = Float32Array.from({ length: 100 }, (_, i) => (i % 10) / 10 - 0.5);
+  const w = parseWav(wavBytes([a, b], 48000));
+  assert.equal(w.sr, 48000); assert.equal(w.ch.length, 2); assert.deepEqual([...w.ch[0]], [...a]); assert.deepEqual([...w.ch[1]], [...b]);
+  assert.throws(() => parseWav(new Uint8Array(64)));
+  assert.equal(crc32(new TextEncoder().encode('123456789')), 0xCBF43926);
+  const z = new Uint8Array(await zipBytes([{ name: 'a.txt', bytes: new TextEncoder().encode('hello') }, { name: 'b.bin', bytes: new Uint8Array([1, 2, 3]) }]).arrayBuffer());
+  assert.equal(new DataView(z.buffer).getUint32(0, true), 0x04034b50);
+  let names = []; for (let i = 0; i + 46 < z.length; i++) if (new DataView(z.buffer).getUint32(i, true) === 0x02014b50) { const n = new DataView(z.buffer).getUint16(i + 28, true); names.push(new TextDecoder().decode(z.slice(i + 46, i + 46 + n))); }
+  assert.deepEqual(names, ['a.txt', 'b.bin']);
+});
+
+test('feeds: bsearch and updateSources on synthetic events', async () => {
+  const { bsearch, updateSources } = await mod('data/feeds.js'), { state } = await mod('core/state.js'), reg = await mod('core/registry.js');
+  assert.equal(bsearch([[1], [3], [5]], 3), 1); assert.equal(bsearch([[1], [3], [5]], 6), 3); assert.equal(bsearch([], 1), 0);
+  await import(path.join(R, 'devices/data.js')); await import(path.join(R, 'devices/mod.js'));
+  const ev = (t, lat, art, tone, killed) => { const e = new Array(19).fill(0); e[0] = t; e[1] = lat; e[4] = art; e[6] = tone; e[17] = killed; return e; };
+  state.DATA = { core: [ev(100, 10, 5, -4, 0), ev(101, 50, 20, -8, 30), ev(102, -20, 1, 2, 0)], ticks: [], dens: new Array(1440).fill(0.4) };
+  state.dataT = 103; updateSources(0);
+  assert.ok(state.srcVal.casualties > 0 && state.srcVal.casualties <= 1); assert.equal(state.srcVal.density, 0.4);
+  assert.ok(state.srcVal.darkness >= 0 && state.srcVal.darkness <= 1); assert.ok(state.srcVal.latitude >= 0 && state.srcVal.latitude <= 1);
+  state.DATA = null;
+});

@@ -5,8 +5,8 @@ import { hooks } from '../core/hooks.js';
 import { computeEff } from '../core/modulation.js';
 import { E } from '../core/registry.js';
 import { state } from '../core/state.js';
-import { $ } from '../core/util.js';
 import { jumpTo, updateSources } from '../data/feeds.js';
+import { $ } from '../ui/dom.js';
 import { draw } from '../ui/map.js';
 /* @end-auto-imports */
 export function loop(ts){

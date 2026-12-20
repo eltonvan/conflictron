@@ -2,8 +2,8 @@
 import { buildIR } from '../audio/engine.js';
 import { DEFMOD, PRESETS } from '../core/presets.js';
 import { PD, base, mod } from '../core/registry.js';
-import { $ } from '../core/util.js';
 import { jumpTo } from '../data/feeds.js';
+import { $ } from './dom.js';
 import { syncUI } from './rack-builder.js';
 /* @end-auto-imports */
 export function applyPreset(name){const pr=PRESETS[name]; Object.keys(PD).forEach(k=>{base[k]=PD[k].def;mod[k]={src:'none',amt:0}});
