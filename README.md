@@ -42,6 +42,7 @@ The PLAY tab next to RACK. Your bass sets the harmony, calms the dire voices and
 | `fetch_gkg_counts.py` | Gets casualty counts per article from GDELT GKG |
 | `render_v2.py` | Offline render of one 30-min slot to wav (same sound idea as the rack) |
 | `adsb_poll.py` | Polls adsb.lol military aircraft once a minute (for the later aircraft layer) |
+| `docs/MODULES.md` | What every module does and how modulation works (controls generated from the page) |
 | `docs/SOUND_MAPPING.md` | Exact data -> sound conversion, every number (including the Play Rack) |
 | `tests/` | Headless Chrome tests of the Play Rack |
 | `takes/` | Your recorded takes (git-ignored) |
