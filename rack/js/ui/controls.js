@@ -5,6 +5,7 @@ import { state } from '../core/state.js';
 import { clamp, esc } from '../core/util.js';
 import { meters } from './meters.js';
 /* @end-auto-imports */
+import './elements.js';
 export const A0=-135,A1=135;
 
 export const srcEls=[];
@@ -40,7 +41,7 @@ export function wireMod(key,u,cell){
 }
 
 export function makeKnob(key,pd){
-  const cell=document.createElement('div');cell.className='k';const mp=modParts(key,pd);
+  const cell=document.createElement('rack-knob');cell.className='k';cell.key=key;const mp=modParts(key,pd);
   cell.innerHTML=`<div class="kn" role="slider" tabindex="0" aria-label="${esc(pd.name)}" aria-valuemin="0" aria-valuemax="1000"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="tk" d="${KTICKS}"/><path class="tr" d="${karc(18,A0,A1)}"/><path class="va"/><circle class="cap" cx="24" cy="24" r="13.5"/><line class="pt" x1="24" y1="20" x2="24" y2="12.5"/><circle class="ef" r="2.5"/></svg><span class="kv"></span></div><div class="kl" title="${esc(pd.name)}">${esc(pd.name)}</div><input type="range" min="0" max="1000" step="1" data-k="${key}" hidden>${mp.btn}${mp.pop}`;
   const kn=cell.querySelector('.kn'),va=cell.querySelector('.va'),pt=cell.querySelector('.pt'),ef=cell.querySelector('.ef'),u={row:cell,val:cell.querySelector('.kv'),rng:cell.querySelector('input[data-k]')};
   let lastN=-1,lastE=-2;
@@ -63,7 +64,7 @@ export function makeKnob(key,pd){
 }
 
 export function makeFader(key,pd,id){
-  const cell=document.createElement('div');cell.className='fcol';const mp=modParts(key,pd);
+  const cell=document.createElement('rack-fader');cell.className='fcol';cell.key=key;const mp=modParts(key,pd);
   cell.innerHTML=`<div class="fw"><input class="fader" type="range" min="0" max="1000" step="1" data-k="${key}" aria-label="${esc(pd.name)}"><i class="fe"></i><div class="meter" aria-hidden="true"><i></i><b></b></div></div><span class="fv"></span><span class="fl">${esc(pd.name)}</span>${mp.btn}${mp.pop}`;
   const u={row:cell,val:cell.querySelector('.fv'),rng:cell.querySelector('input[data-k]')},fe=cell.querySelector('.fe');let lastE=-2;
   u.paint=()=>{};u.setEff=n=>{if(n===lastE)return;lastE=n;if(n==null){fe.style.display='none';return}fe.style.display='block';fe.style.transform=`translateY(${-clamp(n,0,1)*98}px)`};

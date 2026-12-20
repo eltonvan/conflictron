@@ -7,6 +7,7 @@ import { KCOL, KINDS, kindOn } from '../data/kinds.js';
 import { addScrews, makeFader, makeKnob, makeSelect, makeToggle } from './controls.js';
 import { $ } from './dom.js';
 /* @end-auto-imports */
+import './elements.js';
 export const FACE={data:'#5d4a1f',mod:'#4f4a2a',drone:'#1d3566',pulse:'#561a1d',shaker:'#8a7650',strings:'#5c3822',wood:'#24503a',weapons:'#7a2222',bass:'#472a69',sev:'#16120b',fx:'#1c595d',in1:'#34373d',in2:'#34373d',bassPlay:'#34373d',pad:'#3a3226',keys:'#2f3238',play:'#2d3036',route:'#2d3036',hope:'#3a342c',seq:'#2d3036'};
 
 export const ACC={data:'#f0c15a',mod:'#e5d27a',drone:'#8ec1ff',pulse:'#ff8d84',shaker:'#fff1cf',strings:'#f0b27a',wood:'#8fe0ae',weapons:'#ffb08a',bass:'#c9a3f2',sev:'#ffb347',fx:'#7fe3e8',in1:'#ff9a3c',in2:'#ff9a3c',bassPlay:'#ff9a3c',pad:'#ffb347',keys:'#ffd9a0',play:'#ff9a3c',route:'#ff9a3c',hope:'#ffb86b',seq:'#ff9a3c'};
@@ -17,7 +18,7 @@ export function buildRack(){
   DEV.forEach(d=>{
     const rack=d.play?$('#rackPlay'):$('#rack');
     if(SECT[d.id]){const s=document.createElement('div');s.className='sec';s.textContent=SECT[d.id];rack.appendChild(s)}
-    const el=document.createElement('section');el.className='dev';el.id='dev-'+d.id;el.style.setProperty('--face',FACE[d.id]||'#333');el.style.setProperty('--c',ACC[d.id]||d.color);
+    const el=document.createElement('rack-device');el.className='dev';el.id='dev-'+d.id;el.style.setProperty('--face',FACE[d.id]||'#333');el.style.setProperty('--c',ACC[d.id]||d.color);
     const hasLevel=!!PD[d.id+'.level'];
     el.innerHTML=`<div class="dh">${hasLevel?`<button class="pwr on" data-m type="button" aria-pressed="true" aria-label="${esc(d.title)} on (click to mute)" title="on / mute"><i class="led on"></i></button>`:'<span class="led on"></span>'}<b>${d.title}</b><span class="sp"></span>${hasLevel?'<button class="sb" data-s type="button" title="solo">S</button>':''}</div>`;
     if(d.id==='data'){const ch=document.createElement('div');ch.className='chips';

@@ -8,4 +8,4 @@ body{overflow:hidden;background:#06070a;font-family:ui-monospace,SFMono-Regular,
 button,select{font:inherit}
 button:focus-visible,select:focus-visible,input:focus-visible,.kn:focus-visible,.seq [tabindex]:focus-visible{outline:2px solid #ffd27a;outline-offset:2px}
 .app{display:grid;grid-template-rows:auto minmax(0,1fr);height:100vh}
-
+rack-device{display:block}
