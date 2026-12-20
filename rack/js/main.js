@@ -2,5 +2,13 @@
    then the rack is built (start.js), then the Play modules attach to it. */
 import './devices/index.js';
 import './start.js';
-import './legacy/play.js';
+import { initHope } from './play/hope.js';
+import { initTakes } from './play/takes.js';
+import { initTimeline } from './play/timeline.js';
+import { initUi } from './play/ui.js';
+import { initPads } from './play/pads.js';
+import { initApi } from './play/api.js';
 import './app/debug.js';
+
+/* The Play modules attach to the finished rack in this order. */
+initHope(); initTakes(); initTimeline(); initUi(); initPads(); initApi();

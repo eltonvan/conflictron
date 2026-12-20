@@ -1,0 +1,118 @@
+/* @auto-imports */
+import { devs, fx } from '../audio/engine.js';
+import { SCALE } from '../audio/scale.js';
+import { hooks } from '../core/hooks.js';
+import { toN } from '../core/params.js';
+import { E, PD, base, ui } from '../core/registry.js';
+import { state } from '../core/state.js';
+import { $, clamp, dh, esc } from '../core/util.js';
+import { mtofP, noteName, scaleNotes } from './notes.js';
+import { T, curPos, sess } from './sequencer.js';
+import { A, RP, say } from './shared.js';
+import { fireChange } from '../ui/controls.js';
+/* @end-auto-imports */
+// test log of notes played by pad / keys / replay
+export const PADKEYS=['1','2','3','4','q','w','e','r','a','s','d','f','z','x','c','v'];
+
+// rows top to bottom
+export const padIndex=k=>{const r=PADKEYS.indexOf(k);return r<0?-1:(3-Math.floor(r/4))*4+(r%4)};
+
+export const HITS=[];
+
+export function voice(bus,midi,vel,t){
+  const x=E('pad.x'),y=E('pad.y'),dec=0.15+y*2.4,f=mtofP(midi),B=devs[bus];if(!B)return;
+  const g=state.ctx.createGain(),lp=state.ctx.createBiquadFilter(),o1=state.ctx.createOscillator(),o2=state.ctx.createOscillator(),g2=state.ctx.createGain(),send=state.ctx.createGain();
+  o1.type='triangle';o1.frequency.value=f;o2.type='sine';o2.frequency.value=f*2;g2.gain.value=0.35;o2.connect(g2);g2.connect(lp);o1.connect(lp);
+  lp.type='lowpass';lp.frequency.value=Math.min(state.ctx.sampleRate*0.45,Math.max(200,250*Math.pow(2,x*6)+f));lp.Q.value=0.8;lp.connect(g);
+  g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(0.5*vel,t+0.004);g.gain.exponentialRampToValueAtTime(0.0001,t+dec);
+  g.connect(B.in);send.gain.value=E('pad.rev')*0.8;g.connect(send);send.connect(fx.revIn);
+  o1.start(t);o2.start(t);o1.stop(t+dec+0.05);o2.stop(t+dec+0.05);
+  setTimeout(()=>{try{g.disconnect();send.disconnect()}catch(e){}},(dec+0.5)*1000);
+}
+
+export function bumpH(a){if(E('hope.on')>0&&a>0){state.H=Math.min(1,state.H+a);state.hopeLast=performance.now()/1000}}
+
+export function noteOn(midi,vel,src,opt){
+  if(!state.ctx||!A.built||state.ctx.state!=='running'){say('Press POWER ON first.');return false}
+  voice(src==='keys'?'keys':'pad',midi,vel,state.ctx.currentTime+0.005);
+  HITS.push({src,midi,vel,t:state.ctx.currentTime,replay:!!(opt&&opt.replay)});if(HITS.length>300)HITS.shift();
+  if(!(opt&&opt.replay)&&T.recOn&&sess.ctl.rec)sess.ctl.ev.push({t:curPos(),n:[midi,+vel.toFixed(2),src],d:state.dataT});
+  return true;
+}
+
+export function padHit(i,fromKey){
+  const el=PADS[i];el.classList.add('hit');setTimeout(()=>el.classList.remove('hit'),170);
+  const ns=padNotes(i);if(!ns){say('Samples are a later stage: the pad is silent in this mode.');return}
+  let n=0;ns.forEach(m=>{if(noteOn(m,0.8,'pad'))n++});if(n&&!RP.on)bumpH(E('pad.bump'));
+}
+
+export const PADS=[];
+
+export function buildInstruments(){
+  const pd=dh('pad'),box=document.createElement('div');box.className='pads';
+  const grid=document.createElement('div');grid.className='pgrid';grid.setAttribute('role','group');grid.setAttribute('aria-label','Click pad, 4 by 4');
+  for(let r=3;r>=0;r--)for(let c=0;c<4;c++){const i=r*4+c,b=document.createElement('button');b.type='button';b.className='pad';b.dataset.i=i;
+    b.innerHTML=`<b data-n>--</b><small>${PADKEYS[(3-r)*4+c].toUpperCase()}</small>`;b.onpointerdown=e=>{e.preventDefault();padHit(i)};b.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();padHit(i)}};PADS[i]=b;grid.appendChild(b)}
+  const xy=document.createElement('div');xy.className='xy';xy.tabIndex=0;xy.setAttribute('role','group');xy.setAttribute('aria-label','XY pad: X brightness, Y decay (arrow keys move it)');
+  xy.innerHTML='<i></i><span class="ly">Y decay</span><span class="lx">X bright</span>';
+  const dot=xy.querySelector('i'),setXY=(x,y)=>{setN2('pad.x',x);setN2('pad.y',y)};
+  const mv=e=>{const r=xy.getBoundingClientRect();setXY(clamp((e.clientX-r.left)/r.width,0,1),clamp(1-(e.clientY-r.top)/r.height,0,1))};
+  let dr=false;xy.onpointerdown=e=>{dr=true;xy.setPointerCapture(e.pointerId);mv(e)};xy.onpointermove=e=>{if(dr)mv(e)};xy.onpointerup=xy.onpointercancel=()=>{dr=false;fireChange('pad.x');fireChange('pad.y')};
+  xy.onkeydown=e=>{const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key];if(d){e.preventDefault();setXY(clamp(base['pad.x']+d[0]*0.05,0,1),clamp(base['pad.y']+d[1]*0.05,0,1))}};
+  box.append(grid,xy);pd.querySelector('.dh').after(box);box._dot=dot;PADS.box=box;PADS.dot=dot;
+  // keyboard
+  const kd=dh('keys'),kb=document.createElement('div');kb.className='kb';kb.setAttribute('role','group');kb.setAttribute('aria-label','Small MIDI keyboard, two octaves');
+  const WH=[0,2,4,5,7,9,11],BL={1:0,3:1,6:3,8:4,10:5};     // semitone -> white index it follows
+  const keys=[];for(let m=0;m<=24;m++){const pc=m%12,black=[1,3,6,8,10].includes(pc);
+    const b=document.createElement('button');b.type='button';b.className=black?'b':'w';b.dataset.m=m;b.setAttribute('aria-label','key '+noteName(48+m));keys.push(b);
+    if(!black){b.innerHTML=pc===0?'C'+(Math.floor((48+m)/12)-1):''}}
+  const whites=keys.filter(k=>k.className==='w');whites.forEach(k=>kb.appendChild(k));
+  keys.filter(k=>k.className==='b').forEach(k=>{const m=+k.dataset.m,wi=whites.findIndex(w=>+w.dataset.m===m-1);k.style.left=((wi+1)/whites.length*100)+'%';kb.appendChild(k)});
+  KEYS.el=keys;keys.forEach(b=>{b.onpointerdown=e=>{e.preventDefault();keyHit(48+(+b.dataset.m),E('keys.vel'))}});
+  const row=document.createElement('div');row.className='pr-row';row.innerHTML='<button id="pr-midi" type="button">ENABLE MIDI</button><select id="pr-midisel" aria-label="MIDI input device" hidden></select><span id="pr-midistat" class="pr-stat">Optional: play it from a hardware MIDI keyboard (note-on only; voices decay on their own).</span>';
+  kd.querySelector('.dh').after(row,kb);$('#pr-midi').onclick=enableMidi;
+}
+
+export const KEYS={el:[]};
+
+export function keyHit(midi,vel,fromMidi){
+  const m=midi+12*(E('keys.oct')|0);const el=KEYS.el[midi-48];if(el){el.classList.add('on');setTimeout(()=>el.classList.remove('on'),180)}
+  noteOn(m,vel,'keys');
+}
+
+export function setN2(key,v){const u=ui[key];u.rng.value=Math.round(toN(PD[key],v)*1000);u.rng.dispatchEvent(new Event('input'))}
+
+export async function enableMidi(){
+  const st=$('#pr-midistat');
+  if(!navigator.requestMIDIAccess){st.textContent='This browser has no Web MIDI (use Chrome or Edge).';st.className='pr-warn';return}
+  try{state.midiAcc=await navigator.requestMIDIAccess();const sel=$('#pr-midisel');
+    const fill=()=>{const ins=[...state.midiAcc.inputs.values()];sel.innerHTML='<option value="">all MIDI inputs</option>'+ins.map(i=>`<option value="${esc(i.id)}">${esc(i.name)}</option>`).join('');sel.hidden=!ins.length;
+      st.textContent=ins.length?ins.length+' MIDI input(s). Play your keyboard.':'No MIDI input found: plug the keyboard in (it appears here by itself).';st.className='pr-stat';ins.forEach(i=>{i.onmidimessage=e=>{if(sel.value&&sel.value!==i.id)return;const [s,n,v]=e.data;if((s&0xF0)===0x90&&v>0)keyHit(n,v/127,true)}})};
+    state.midiAcc.onstatechange=fill;fill();
+  }catch(e){st.textContent='MIDI access refused: '+(e&&e.message||e.name);st.className='pr-warn'}
+}
+
+/* pad keys win over the other single-key shortcuts on the Play tab */
+
+export function padNotes(i){
+  const mode=E('pad.mode')|0;if(mode===2)return null;
+  const base=SCALE.root+24+12*(E('pad.oct')|0),sn=scaleNotes(base,24);
+  return mode===0?[sn[i]]:[sn[i],sn[i+2],sn[i+4]];
+}
+
+/* Runs once, after every module is loaded and the rack is built (see main.js). */
+export function initPads(){
+  buildInstruments();
+  document.addEventListener('keydown',e=>{
+    if(state.tab!=='play'||e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;const t=e.target,tag=t&&t.tagName;
+    if(tag==='INPUT'||tag==='SELECT'||tag==='TEXTAREA'||(t&&t.isContentEditable))return;
+    const i=padIndex(e.key.toLowerCase());if(i<0)return;e.preventDefault();e.stopImmediatePropagation();padHit(i,true);
+  },true);
+  hooks.padDraw=()=>{
+    if(state.tab!=='play')return;
+    const ns=[0,1].map(()=>0);const mode=E('pad.mode')|0;let lab=mode+'|'+SCALE.root+'|'+SCALE.mode+'|'+E('pad.oct');
+    if(lab!==state.padLabel){state.padLabel=lab;for(let i=0;i<16;i++){const n=padNotes(i),el=PADS[i];el.querySelector('[data-n]').textContent=n?(n.length>1?noteName(n[0])+'+':noteName(n[0])):'—';
+      el.title=n?n.map(noteName).join(' '):'samples: later';}}
+    PADS.dot.style.left=(base['pad.x']*100)+'%';PADS.dot.style.top=((1-base['pad.y'])*100)+'%';
+  };
+}

@@ -1,0 +1,20 @@
+/* @auto-imports */
+import { SCALE } from '../audio/scale.js';
+import { state } from '../core/state.js';
+import { clamp } from '../core/util.js';
+import { HITS, keyHit, padHit, padNotes } from './pads.js';
+import { T, curPos, play, record, rew, scheduleClips, sess, stopT } from './sequencer.js';
+import { A, RP, ST, say, testLog } from './shared.js';
+import { exportFiles, loadFiles, saveTake } from './takes.js';
+import { seek } from './timeline.js';
+import { setTab } from './ui.js';
+import { parseWav, wavBytes } from './wav.js';
+import { trackerSpec, yinDetect } from './yin.js';
+import { zipBytes } from './zip.js';
+/* @end-auto-imports */
+/* Runs once, after every module is loaded and the rack is built (see main.js). */
+export function initApi(){
+  window.PLAYRACK={yinDetect,HITS,padNotes,padHit,keyHit,trackerSpec,STRIPS:ST,A,T,sess,RP,testLog,
+    get H(){return state.H},set H(v){state.H=clamp(v,0,1)},get root(){return state.rootOverride},get mode(){return SCALE.mode},get ready(){return A.ready},
+    play,stop:stopT,record,rew,seek,saveTake,loadFiles,exportFiles,zipBytes,wavBytes,parseWav,scheduleClips,curPos,setTab,say,mkWav:wavBytes};
+}
