@@ -1,6 +1,6 @@
 # Conflict Rack: exact data -> sound conversion
 
-Source: GDELT 1.0 daily events, 2026-12-18 (`20261218.export.CSV`), packed into `data.json`. Source of truth is the code in the rack page (`index.html`); this file describes it.
+Source: GDELT 1.0 daily events, 2026-12-18 (`20261218.export.CSV`), packed into `data.json`. Source of truth is the code in the rack (`rack/js/`); this file describes it.
 
 ## 1. What each event carries
 | Field | From GDELT column | Used for |
@@ -114,7 +114,7 @@ Measured (true per-sample peaks at each bus output, densest woodwind minute 12:1
 ---
 ## Play Rack, stage 1: your playing steers the data music
 
-Page: the PLAY tab (`rack/index.html`, second script). Everything here is idle until you play: with H = 0 and no stable bass note the data rack sounds exactly as before (same scale, same root, same bus gains, tempo untouched). Samples, voice, "swap to sample" and "transform" are not built (TODO).
+Page: the PLAY tab (`rack/js/play/`). Everything here is idle until you play: with H = 0 and no stable bass note the data rack sounds exactly as before (same scale, same root, same bus gains, tempo untouched). Samples, voice, "swap to sample" and "transform" are not built (TODO).
 
 **Input.** Two strips: CH1 = left (mic/line), CH2 = right (INST 2). Each has a source (hardware / test synth / wav file), a channel map (L, R, L+R at 0.707 each), trim (0.1-10x), noise gate (-80..-20 dB, default -55), pan, low-pass, drive (tanh, up to 25x), delay and reverb sends. The capture asks for echoCancellation / noiseSuppression / autoGainControl off, channelCount 2, latency 0.01 s; the chosen device is remembered (localStorage) and a name matching UMC / U-Phoria / Behringer is preferred. A 1-channel device sets both strips to input 1 and says so. Software monitoring: the strip's dry signal is muted while the source is hardware and "I use the interface's Direct Monitor" is on (default). The effect sends still play. Test synth and wav sources are always heard. Never monitor in both places.
 

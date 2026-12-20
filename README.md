@@ -30,21 +30,40 @@ The PLAY tab next to RACK. Your bass sets the harmony, calms the dire voices and
 - **Feeds** you can put under any knob's `mod`: bassLevel, bassPitch, bassOnset, hope, padX, padY.
 - **Sequencer:** arm lanes with R on a lane (CH1, CH2, MASTER, CONTROL), press the red button. Locked tempo while recording, optional count-in, click and punch. The CONTROL lane records every knob, modulation and routing change with the data time, plus pad hits, and replays them against the data. Clips can be moved, trimmed, muted and looped. SAVE TAKE writes `session.json` and 32-bit float WAVs to a folder you choose once (use `takes/`, git-ignored), or downloads a zip.
 
-**Tests.** `cd tests && npm install && npm test`: headless Chrome with a fake audio device, serves the rack itself, needs `rack/data.json` (48 checks: tracker accuracy, hope and harmony, record/replay, pads). Not yet tested with the real UMC22.
+**Tests.** `cd tests && npm install && npm run unit` (pure modules, Node only), `npm run lint` (undefined names, missing imports), `npm run baseline` (registry, feeds and per-device offline renders compared with `baseline.json`), `npm test` (Play Rack): headless Chrome with a fake audio device, serves the rack itself, needs `rack/data.json` (48 checks: tracker accuracy, hope and harmony, record/replay, pads). Not yet tested with the real UMC22.
+
+## Code structure (rack/js, plain ES modules, no build)
+`index.html` loads `js/main.js` as a module. Nothing is bundled; change a file and reload (serve over http, see below).
+
+| Folder | What |
+|---|---|
+| `core/` | Parameter registry (`dev()`, `PD`, `base`, `mod`, `eff`, `E`), `toN`/`fromN`, modulation (`computeEff`), presets, shared `state`, `hooks`, small helpers. Pure: no DOM, no audio |
+| `data/` | Event kinds and the data feeds (`updateSources`, `jumpTo`) |
+| `audio/` | Audio engine (buses, master chain), voice primitives, scale maths, the event scheduler (`fireEvent`, `schedule`) |
+| `devices/` | One file per device: its `dev(...)` declaration (the parameters) and the voices it plays. `devices/index.js` lists them in rack order |
+| `ui/` | Rack builder, knobs and faders, meters, video screen, sequencer shell, map; the custom elements `<rack-device>`, `<rack-knob>`, `<rack-fader>` (light DOM) |
+| `play/` | Play Rack: input strips, YIN tracker, test source, hope and harmony, sequencer, CONTROL lane, WAV and zip, takes, pads and keys |
+| `app/` | Frame loop, boot and transport buttons, the `window.rack` debug object |
+| `main.js`, `start.js` | Entry point: devices register, the rack is built, the Play modules attach (`initHope()` ... `initApi()`) |
+
+Rules that keep it working: mutable top-level values live in `core/state.js` (`state.x`), because a module cannot reassign an imported variable. Device order is the import order in `devices/index.js` (it is the order on screen and in presets). Modules that need the built rack do their start-up work in an `init...()` function that `main.js` calls at the end.
+
+**Add a device.** 1. Create `devices/mydevice.js` with `dev('mydevice','MY DEVICE','#8ac4d8',[['level','level',0,1,0.5], ...],'one-line note')`; parameters are `[key,label,min,max,default,options]` (options: `log`, `step`, `unit`, `sel:[...]`, `tog:1`). Add its voice function in the same file (use `out()`, `osc()`, `env()` from `audio/primitives.js` and read parameters with `E('mydevice.key')`). 2. Add `import './mydevice.js'` to `devices/index.js` at the place where it should sit in the rack. 3. If it has a bus (a `level` parameter and its own meter), add its id to the list in `initAudio()` in `audio/engine.js`. 4. Call the voice from `audio/events.js`. 5. Add the colours to `FACE`/`ACC` in `ui/rack-builder.js`. 6. `cd tests && npm run lint && npm run unit && npm run baseline:update` (the registry hash changes on purpose), then describe the mapping in `docs/SOUND_MAPPING.md`.
 
 ## Folder layout
 | Path | What |
 |---|---|
-| `rack/index.html`, `rack/data.json` | The web app and its packed day of data |
+| `rack/index.html`, `rack/css/`, `rack/js/`, `rack/data.json` | The web app (page, styles, ES modules; no build step) and its packed day of data |
 | `data/` | Raw GDELT files and casualty counts (git-ignored) |
 | `filter_gdelt.py`, `filter.json` | Filters a daily file to sonification items (mute US, tiers, merging) |
 | `pack_data.py` | Packs a day into `rack/data.json` |
+| `tools/serve.py` | The local server of the VS Code task (static files, no browser caching, so edited modules reload) |
 | `fetch_gkg_counts.py` | Gets casualty counts per article from GDELT GKG |
 | `render_v2.py` | Offline render of one 30-min slot to wav (same sound idea as the rack) |
 | `adsb_poll.py` | Polls adsb.lol military aircraft once a minute (for the later aircraft layer) |
 | `docs/MODULES.md` | What every module does and how modulation works (controls generated from the page) |
 | `docs/SOUND_MAPPING.md` | Exact data -> sound conversion, every number (including the Play Rack) |
-| `tests/` | Headless Chrome tests of the Play Rack |
+| `tests/` | Node unit tests of the pure modules, headless Chrome tests of the Play Rack, and the baseline that proves a refactor did not change the sound |
 | `takes/` | Your recorded takes (git-ignored) |
 | `docs/screens/` | Screenshots at 1440x900 |
 | `legacy/` | First, sparser renderer (single notes). Run from inside that folder |

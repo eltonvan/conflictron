@@ -457,4 +457,4 @@ Your playing steers the data. Signal path of a strip:
 **Takes.** SAVE TAKE writes `session.json` + one WAV per clip into a folder you choose once (use `takes/`, git-ignored), or downloads a zip. LOAD reads them back.
 
 ## 6. How the two racks meet in the code
-The PLAY module is a second script; it touches the data rack only through `hooks` (`hopeScale`, `afterRoot`, `tick`, `draw`, `init`, `bpm`, `seqDraw`), the shared scale object, the shared parameter registry and the feeds. That is why every Play control is modulatable, preset-able and recorded like the rest. Tests: `tests/play_rack.test.js`.
+The PLAY modules (`rack/js/play/`) are separate from the data rack; it touches the data rack only through `hooks` (`hopeScale`, `afterRoot`, `tick`, `draw`, `init`, `bpm`, `seqDraw`), the shared scale object, the shared parameter registry and the feeds. That is why every Play control is modulatable, preset-able and recorded like the rest. Tests: `tests/play_rack.test.js`.
