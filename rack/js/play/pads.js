@@ -83,8 +83,20 @@ export function keyHit(midi,vel,fromMidi){
 
 export function setN2(key,v){const u=ui[key];u.rng.value=Math.round(toN(PD[key],v)*1000);u.rng.dispatchEvent(new Event('input'))}
 
-const LSMIDI='conflictrack.midi.input',LSMIDI_ON='conflictrack.midi.on';
-const lsGet=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+/* one incoming MIDI message. Chrome only lets audio start after a click on the page, so a note that arrives
+   before POWER ON starts the engine by itself when the page has had a click before, and otherwise says so on the status line. */
+export let powering=false;
+export function midiIn(d,name,st){
+  const [s,n,v]=d;if((s&0xF0)!==0x90||v<=0)return;
+  const lbl=`${name}: ${noteName(n)} vel ${v}`;
+  if(state.ctx&&state.ctx.state==='running'&&A.built){st.textContent=lbl;st.className='pr-stat';keyHit(n,v/127,true);return}
+  if(navigator.userActivation&&navigator.userActivation.hasBeenActive){
+    if(!powering){powering=true;$('#power').click();setTimeout(()=>{powering=false;keyHit(n,v/127,true)},400)}
+    st.textContent=lbl+' (starting the audio engine)';st.className='pr-stat';return}
+  st.textContent=lbl+': received, but the audio engine is off. Click POWER ON at the top, then play.';st.className='pr-warn';
+}
+export const LSMIDI='conflictrack.midi.input',LSMIDI_ON='conflictrack.midi.on';
+export const lsGet=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 /* connects by itself when the keyboard was enabled before (or the browser already granted MIDI), so no click is needed on a later visit */
 export async function autoMidi(){
   if(!navigator.requestMIDIAccess)return;
@@ -96,7 +108,7 @@ export async function enableMidi(){
   if(!navigator.requestMIDIAccess){st.textContent='This browser has no Web MIDI (use Chrome or Edge).';st.className='pr-warn';return}
   try{state.midiAcc=await navigator.requestMIDIAccess();const sel=$('#pr-midisel');
     const fill=()=>{const ins=[...state.midiAcc.inputs.values()];const keep=sel.value||ins.find(i=>i.name===lsGet(LSMIDI))?.id||'';sel.innerHTML='<option value="">all MIDI inputs</option>'+ins.map(i=>`<option value="${esc(i.id)}">${esc(i.name)}</option>`).join('');sel.value=ins.some(i=>i.id===keep)?keep:'';sel.hidden=!ins.length;
-      st.textContent=ins.length?ins.map(i=>i.name).join(', ')+' connected. Play your keyboard.':'No MIDI input found: plug the keyboard in (it appears here by itself).';st.className='pr-stat';ins.forEach(i=>{i.onmidimessage=e=>{if(sel.value&&sel.value!==i.id)return;const [s,n,v]=e.data;if((s&0xF0)===0x90&&v>0)keyHit(n,v/127,true)}})};
+      st.textContent=ins.length?ins.map(i=>i.name).join(', ')+' connected. Play your keyboard.':'No MIDI input found: plug the keyboard in (it appears here by itself).';st.className='pr-stat';ins.forEach(i=>{i.onmidimessage=e=>{if(sel.value&&sel.value!==i.id)return;midiIn(e.data,i.name,st)}})};
     state.midiAcc.onstatechange=fill;fill();
     sel.onchange=()=>{const i=state.midiAcc.inputs.get(sel.value);lsSet(LSMIDI,i?i.name:'')};
     lsSet(LSMIDI_ON,'1');
