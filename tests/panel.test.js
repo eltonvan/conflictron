@@ -12,7 +12,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   const part = async (name, tab, fn) => {
     const page = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage(), log = [name], errs = [];
     const ok = (c, m, x) => { c ? pass++ : fail++; log.push((c ? '  ok   ' : '  FAIL ') + m + (c || x === undefined ? '' : '  -> ' + JSON.stringify(x))); };
-    page.on('pageerror', e => errs.push(e.message)); page.on('console', m => { if (['error', 'warning'].includes(m.type()) && !/setTargetAtTime|Nyquist/.test(m.text())) errs.push(m.text()); });
+    page.on('pageerror', e => errs.push(e.message)); page.on('console', m => { if (['error', 'warning'].includes(m.type()) && !/setTargetAtTime|Nyquist|willReadFrequently/.test(m.text())) errs.push(m.text()); });
     try {
       await page.goto(url); await page.waitForFunction(() => /loaded/.test(document.querySelector('#status').textContent));
       if (tab === 'play') await page.click('#tabPlay');
@@ -80,7 +80,18 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     });
     for (const k of Object.keys(r)) if (k === 'back') ok(r.back < 1, 'all effects at zero: the clean sound is back (' + r.back + ' dB)'); else if (k === 'fxChop') ok(r[k].chop > 0.25, 'chop makes the level jump', r[k]); else if (k === 'fxSpace') ok(r[k].room > 0.015, `space fills the reverb (level ${r[k].room})`, r[k]); else ok(r[k].d > 2 && r[k].pk < 0.95, `${k.slice(2).toLowerCase()} changes the spectrum by ${r[k].d} dB`, r[k]);
   });
-  const pages = await Promise.all([one, two, three, four]); lines.sort().forEach(l => console.log(l));
+  const five = part('E. bleeding keyboard', 'play', async ({ page, ok, set }) => {
+    const red = () => page.evaluate(() => { const c = document.querySelector('.kblood'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 40 && d[i] > 2 * d[i + 2]) n++; return n; });
+    const hits = (patch, n) => page.evaluate(async ([p, n]) => { rack.base['keys.patch'] = p; await new Promise(r => setTimeout(r, 150)); for (let i = 0; i < n; i++) PLAYRACK.keyHit(48 + i, 0.6); }, [patch, n]);
+    await hits(7, 9); await sleep(6000); const a = await red(); ok(a > 1500, 'conflict sounds make the keys bleed (' + a + ' red pixels)');
+    await page.locator('.kb').scrollIntoViewIfNeeded(); if (process.argv.includes('--shots')) await page.locator('.kb').screenshot({ path: path.join(__dirname, '..', 'docs', 'screens', 'keys-bleeding.png') });
+    await page.evaluate(() => { PLAYRACK.HITS.length = 0; }); const k = await page.locator('.kb').boundingBox(); await page.mouse.click(k.x + k.width / 44, k.y + 30);
+    ok((await page.evaluate(() => PLAYRACK.HITS.length)) > 0, 'the keys still take clicks under the blood');
+    await hits(4, 14); await sleep(2500); const w = await page.evaluate(() => PLAYRACK.BLEED.wash); ok(w > 0.1, 'hopeful sounds start the wash (' + w.toFixed(2) + ')');
+    await sleep(7000); const b = await red(); ok(b === 0, 'the wash leaves the keys clean', b);
+    await set('keys.patch', 7); await page.evaluate(() => { rack.base['keys.bleed'] = 0; }); await hits(7, 9); await sleep(1500); ok((await red()) === 0, 'switched off: no blood');
+  });
+  const pages = await Promise.all([one, two, three, four, five]); lines.sort().forEach(l => console.log(l));
   if (process.argv.includes('--shots')) {
     const S = path.join(__dirname, '..', 'docs', 'screens'); const top = p => p.evaluate(() => { document.querySelector('#rackcol').scrollTop = 0; });
     await pages[0].click('#ptab-strings'); await top(pages[0]); await pages[0].screenshot({ path: path.join(S, 'rack-1440x900.png') });

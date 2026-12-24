@@ -9,7 +9,7 @@ const R = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'r
 const mod = p => import(path.join(R, p));
 
 const PURE = ['core/util.js', 'core/params.js', 'core/registry.js', 'core/modulation.js', 'core/presets.js', 'core/state.js', 'core/hooks.js',
-  'audio/scale.js', 'data/feeds.js', 'data/kinds.js', 'data/ladder.js', 'audio/chain-math.js', 'play/war-bank.js', 'play/synth-math.js', 'play/notes.js', 'play/yin.js', 'play/wav.js', 'play/zip.js'];
+  'audio/scale.js', 'data/feeds.js', 'data/kinds.js', 'data/ladder.js', 'data/bleed.js', 'audio/chain-math.js', 'play/war-bank.js', 'play/synth-math.js', 'play/notes.js', 'play/yin.js', 'play/wav.js', 'play/zip.js'];
 
 test('pure modules touch neither the DOM nor the audio API', () => {
   for (const f of PURE) {
@@ -148,4 +148,14 @@ test('effect chain maths: bypass rule, quick settings, curves, pitch shifter; ar
   for (const c of [C.driveC(0.8), C.crushC(0.8)]) { assert.ok(c.every(v => Math.abs(v) <= 1)); assert.ok(Math.abs(c[(c.length - 1) / 2]) < 1e-9, 'silence stays silent'); }
   assert.ok(Math.abs(C.shiftRate(12, 0.1).hz - 10) < 1e-9 && C.shiftRate(12, 0.1).dir === -1 && C.shiftRate(-12, 0.1).dir === 1);
   assert.equal(B.WAR.length, 16); assert.equal(new Set(B.WAR.map(w => w.id)).size, 16); assert.ok(B.far(1).lp < 400 && B.far(1).g < B.far(0).g && B.sizeOf(0.5).f === 1);
+});
+
+test('bleeding keyboard: dread starts it, hope washes it away, in between it stays', async () => {
+  const B = await mod('data/bleed.js'), S = B.newBleed(3), run = (s, dark, H) => { for (let i = 0; i < s * 20; i++) B.step(S, 0.05, dark, H); };
+  run(5, 0.3, 0); assert.ok(S.drips.length === 0 && S.film === 0, 'calm: no blood');
+  run(8, 0.9, 0); assert.ok(S.drips.length > 3 && S.film === 1 && S.drips.every(d => d.len <= d.max));
+  const n = S.drips.length; run(3, 0.5, 0); assert.equal(S.drips.length, n); assert.equal(S.wash, 0);
+  run(3, 0.9, 1); assert.ok(S.wash > 0.2 && S.wash < 1, 'washing'); run(6, 0.9, 1); assert.ok(S.drips.length === 0 && S.film === 0 && S.wash === 0);
+  const P = B.newBleed(4); for (let i = 0; i < 5; i++) B.played(P, 'conflict'); assert.ok(B.dreadOf(0.3, 0, P.push) > B.BLEED_AT);
+  for (let i = 0; i < 12; i++) B.played(P, 'hope'); assert.ok(B.dreadOf(0.7, 0, P.push) < B.WASH_AT);
 });

@@ -9,6 +9,7 @@ dev('keys','MIDI KEYBOARD','#ff9a3c',[
  ['patch','sound',0,10,0,{sel:['tone','bird','waves','rain','chimes','army','dread','drums','brass','woods','synth']}],
  ['drag','dragging the mouse',0,2,1,{sel:['one key only','slide over the keys','hold every key touched']}],
  ['chord','each key plays',0,7,0,{sel:['one note','octave','fifth','minor chord','major chord','sus4 chord','dread (0 +1 +6)','wide (0 +7 +14)']}],
+ ['bleed','keys bleed when it gets dark',0,1,1,{tog:1}],
 ],'Three octaves, for mouse, touch and a hardware MIDI keyboard (ENABLE MIDI). Press and drag to run over the keys, or let every touched key keep sounding until you let go (best with SYNTH). The effects below work on every sound except SYNTH, which has its own.');
 
 /* the keyboard synthesizer, next to the keyboard (play/synth.js) */

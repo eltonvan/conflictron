@@ -7,6 +7,7 @@ import { T, curPos, play, record, rew, scheduleClips, sess, stopT } from './sequ
 import { A, RP, ST, say, testLog } from './shared.js';
 import { applySynthPreset } from './synth-ui.js';
 import { synthActive, synthAllOff, synthBend, synthMod, synthPress, synthSustain } from './synth.js';
+import { BLEED } from './bleed.js';
 import { LOOPS, warStopAll } from './war.js';
 import { WAR } from './war-bank.js';
 import { warHit } from './war-ui.js';
@@ -19,7 +20,7 @@ import { zipBytes } from './zip.js';
 /* @end-auto-imports */
 /* Runs once, after every module is loaded and the rack is built (see main.js). */
 export function initApi(){
-  window.PLAYRACK={WAR,warHit,warStopAll,warLoops:()=>[...LOOPS.keys()],padDown,padUp,keyRelease,synthActive,synthSustain,synthBend,synthMod,synthPress,synthAllOff,applySynthPreset,yinDetect,HITS,padNotes,padHit,keyHit,trackerSpec,STRIPS:ST,A,T,sess,RP,testLog,
+  window.PLAYRACK={BLEED,WAR,warHit,warStopAll,warLoops:()=>[...LOOPS.keys()],padDown,padUp,keyRelease,synthActive,synthSustain,synthBend,synthMod,synthPress,synthAllOff,applySynthPreset,yinDetect,HITS,padNotes,padHit,keyHit,trackerSpec,STRIPS:ST,A,T,sess,RP,testLog,
     get H(){return state.H},set H(v){state.H=clamp(v,0,1)},get root(){return state.rootOverride},get mode(){return SCALE.mode},get ready(){return A.ready},
     play,stop:stopT,record,rew,seek,saveTake,loadFiles,exportFiles,zipBytes,wavBytes,parseWav,scheduleClips,curPos,setTab,say,mkWav:wavBytes};
 }

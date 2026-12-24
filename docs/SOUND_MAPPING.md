@@ -213,3 +213,6 @@ Requested by Eitan: the instruments "hardly show any effect"; output on top, eve
 **INPUTS, ROUTING, HOPE, SEQUENCER** are one tabbed panel at the bottom of the PLAY tab. Keyboard, pad, synth and army sounds now also pass the output's low-pass knob (not the data compressor).
 
 **Questions for the design chat:** (1) these sounds are literal where the data sounds are abstract; does that fit "awareness, not spectacle", and should real sirens and shelling be used in a public showing (people who lived through them may hear it)? (2) should any of them be tied to data? (3) which of the effects should the data feeds move by default?
+
+## Bleeding keyboard (visual only, requested by Eitan)
+No sound and no data-to-sound mapping changes. `dread = clamp(darkness + played - 0.8 H)`, `darkness` = the data feed, `H` = hope. `played`: each conflict hit (keyboard patches army, dread, drums, brass, woods; any army sound) +0.12, each hopeful hit (tone, bird, waves, rain, chimes; the pads) -0.15, synth 0; it fades with a 25 s time constant. Above 0.6 blood runs down the on-screen keys, faster the higher the dread; below 0.4 water comes down and washes it off in about 7 s; in between it stays. Switch: MIDI KEYBOARD, "keys bleed when it gets dark". The numbers are Claude Code's. Question for the design chat: blood is literal; does it fit "awareness, not spectacle"?
