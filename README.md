@@ -112,3 +112,6 @@ GDELT (free, cite it as the source), adsb.lol (ODbL, attribute), more feeds plan
 2. Live feed: poll the 15-minute GDELT files so the rack plays "yesterday" continuously.
 3. New devices: military aircraft (adsb.lol), thermal anomalies (FIRMS), GPS interference, internet outages (silence), displacement (slow bass).
 4. Real instrument samples instead of synthesis.
+
+## Deploy
+`sh deploy/deploy.sh` uploads `rack/` and `assets/` (nothing else) to the ssh host in `DEPLOY_HOST` (environment or `.env`) and runs them in a read-only nginx container (`deploy/compose.yml`). No port is published: a reverse proxy or tunnel on the Docker network `edge_conflictron` serves `http://conflictron-web:8080`. The data does not update by itself: run `python3 update_day.py`, then deploy again.

@@ -6,7 +6,7 @@ Usage: python3 tools/serve.py [port]     (default 8000)  ->  http://localhost:80
 import functools, http.server, os, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-BLOCK = (".env", ".git", "data", "takes", "out", "tests", "tools", ".venv", "node_modules")        # never served
+BLOCK = (".env", ".git", "data", "takes", "out", "tests", "tools", "deploy", ".venv", "node_modules")        # never served
 
 class H(http.server.SimpleHTTPRequestHandler):
     def do_GET(self):

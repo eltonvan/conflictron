@@ -1,0 +1,17 @@
+# The public site: static files only, served read-only. No published port; a reverse proxy or tunnel
+# joins the network edge_conflictron and reaches it as http://conflictron-web:8080
+name: conflictron
+services:
+  web:
+    image: nginx:stable-alpine
+    container_name: conflictron-web
+    restart: unless-stopped
+    volumes:
+      - ./site:/usr/share/nginx/html:ro
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    read_only: true
+    tmpfs: [/var/cache/nginx, /run]
+    security_opt: ["no-new-privileges:true"]
+    networks: [edge]
+networks:
+  edge: { name: edge_conflictron, external: true }
