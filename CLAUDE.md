@@ -1,4 +1,4 @@
-# Conflict Rack: notes for Claude Code
+# Conflictron: notes for Claude Code
 
 Art/awareness project by Eitan (Berlin): open GDELT conflict-event data turned into continuous, layered music, played through a Web Audio "rack" with live parameters and a modulation matrix. Read README.md for layout and commands, docs/SOUND_MAPPING.md for the exact data-to-sound rules.
 

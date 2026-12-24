@@ -1,4 +1,4 @@
-# Conflict Rack: exact data -> sound conversion
+# Conflictron: exact data -> sound conversion
 
 Source: GDELT 1.0 daily events, 2026-12-18 (`20261218.export.CSV`), packed into `data.json`. Source of truth is the code in the rack (`rack/js/`); this file describes it.
 

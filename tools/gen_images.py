@@ -7,7 +7,7 @@ Usage:
   python3 tools/gen_images.py --dry-run        list what would be generated, touch nothing
   python3 tools/gen_images.py --check          only test the connection and print the server's checkpoints
 Needs COMFY_HOST (e.g. http://100.x.y.z:8189) and, if the server wants one, COMFY_TOKEN: environment or the git-ignored .env.
-Never changes anything on the server: it submits ordinary image jobs with its own output prefix 'conflictrack_ladder'
+Never changes anything on the server: it submits ordinary image jobs with its own output prefix 'conflictron_ladder'
 (the server keeps PNG copies there) and does not unload models or touch other jobs. Stdlib only.
 Output: assets/ladder/step_N/NN.jpg and assets/ladder/manifest.json (prompt, negative, checkpoint, seed, sampler, ...).
 Seeds are base_seed + step*1000 + index, so a re-run makes the same image. Each image is written as soon as it is done,
@@ -15,7 +15,7 @@ the manifest after every image (atomic), so killing the script loses at most the
 import argparse, json, os, sys, time, urllib.error, urllib.parse, urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT = os.path.join(ROOT, "assets", "ladder"); PREFIX = "conflictrack_ladder"
+OUT = os.path.join(ROOT, "assets", "ladder"); PREFIX = "conflictron_ladder"
 
 def load_env():
     p = os.path.join(ROOT, ".env")

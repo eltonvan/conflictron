@@ -144,7 +144,7 @@ export function midiIn(d,name,st){
     st.textContent=lbl+' (starting the audio engine)';st.className='pr-stat';return}
   st.textContent=lbl+': received, but the audio engine is off. Click POWER ON at the top, then play.';st.className='pr-warn';
 }
-export const LSMIDI='conflictrack.midi.input',LSMIDI_ON='conflictrack.midi.on';
+export const LSMIDI='conflictron.midi.input',LSMIDI_ON='conflictron.midi.on';
 export const lsGet=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 /* connects by itself when the keyboard was enabled before (or the browser already granted MIDI), so no click is needed on a later visit */
 export async function autoMidi(){

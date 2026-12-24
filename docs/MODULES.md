@@ -1,4 +1,4 @@
-# Conflict Rack: what every module does
+# Conflictron: what every module does
 
 How the rack works, module by module. For the exact data-to-sound numbers see `SOUND_MAPPING.md` (the spec; this file explains operation and links the pieces). Control names below are generated from the page's parameter registry, so ranges and defaults are the real ones. Every control has an id `device.key`; that id is what presets, the modulation matrix and the CONTROL lane use.
 

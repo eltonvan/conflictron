@@ -5,7 +5,9 @@ import { A, ST, stat } from './shared.js';
 import { $ } from '../ui/dom.js';
 import { syncUI } from '../ui/rack-builder.js';
 /* @end-auto-imports */
-export const LS='conflictrack.playrack.device';
+/* choices saved under the project's old name move to the new one, once */
+try{['playrack.device','playrack.output','midi.input','midi.on'].forEach(k=>{const v=localStorage.getItem('conflictrack.'+k);if(v!==null&&localStorage.getItem('conflictron.'+k)===null)localStorage.setItem('conflictron.'+k,v)})}catch(e){}
+export const LS='conflictron.playrack.device';
 
 export async function refreshDevices(){
   const sel=$('#pr-dev');if(!sel||!navigator.mediaDevices||!navigator.mediaDevices.enumerateDevices)return;
@@ -20,7 +22,7 @@ export async function refreshDevices(){
 }
 
 /* output: AudioContext.setSinkId (Chrome / Edge 110+); '' = the system default */
-export const LSO='conflictrack.playrack.output';
+export const LSO='conflictron.playrack.output';
 
 export async function refreshOutputs(){
   const so=$('#pr-out');if(!so)return;const can=!!(window.AudioContext&&AudioContext.prototype.setSinkId);

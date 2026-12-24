@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pack one GDELT 1.0 daily events file into data.json for the Conflict Rack.
+"""Pack one GDELT 1.0 daily events file into data.json for the Conflictron.
 Usage: python3 pack_data.py data/YYYYMMDD.export.CSV [data/casualties_YYYYMMDD.csv]   (writes rack/data.json)
 casualties.csv (optional, from fetch_gkg_counts.py): one row per GKG count entry: url,type,n,country,lat,lon,loc,conflict
 Count rules (design decisions v3, see docs/SOUND_MAPPING.md): keep a count only if the article carries a conflict theme AND the

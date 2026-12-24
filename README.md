@@ -1,9 +1,9 @@
-# Conflict Rack: open conflict data as a playable instrument
+# Conflictron: open conflict data as a playable instrument
 
 Turns one day of open GDELT conflict events into continuous music, and puts every sound on a "rack" of devices whose knobs you can turn live and route data feeds into. It is a tool for awareness, not a spectacle: the events are real harm to real people, and the 24-hour delay and aggregation keep it from any operational use. Non-commercial.
 
 ## Open it in VS Code
-1. File > Open Folder... > `art/war`. Accept the recommended extensions (Python, Claude Code, Markdown).
+1. File > Open Folder... > `conflictron` (this repository). Accept the recommended extensions (Python, Claude Code, Markdown).
 2. Optional, only for the audio renderer: `python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt` (also needs `ffmpeg` for mp3).
 3. Run tasks with Terminal > Run Task... (list below). Nothing needs installing for the rack itself.
 

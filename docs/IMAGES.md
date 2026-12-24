@@ -10,7 +10,7 @@ dawn, green, warm, joy. Each step has 4 prompt variants, cycled over its images 
 
 ## Generate
 `python3 tools/gen_images.py` (details in the script's header). Needs `COMFY_HOST` and `COMFY_TOKEN` in the environment or in
-the git-ignored `.env` (see `.env.example`). It only submits ordinary image jobs with the output prefix `conflictrack_ladder`;
+the git-ignored `.env` (see `.env.example`). It only submits ordinary image jobs with the output prefix `conflictron_ladder`;
 it changes no workflow, model, node or setting on the server and downloads no models. About 7 s per image (768x448, 24 steps).
 - Output: `assets/ladder/step_N/NN.jpg` and `assets/ladder/manifest.json` (prompt, negative prompt, checkpoint, seed, sampler,
   size, time). `assets/` is git-ignored; `prompts/ladder.json`, the manifest format and this file are tracked.

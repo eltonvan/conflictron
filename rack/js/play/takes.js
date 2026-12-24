@@ -15,13 +15,13 @@ export function exportFiles(){
   const files=[],lanes={ch1:[],ch2:[],master:[]};
   sess.clips.forEach(c=>{const file=c.lane+'-'+String(c.id).padStart(3,'0')+'.wav';files.push({name:file,bytes:wavBytes(c.ch,c.sr)});
     lanes[c.lane].push({id:c.id,file,start:c.start,off:c.off,dur:c.dur,total:c.total,sr:c.sr,channels:c.ch.length,mute:c.mute,loop:c.loop})});
-  const json={format:'conflict-rack-take',version:1,created:new Date(sess.created).toISOString(),tempo:{mode:E('seq.mode')===1?'locked':'free',bpm:E('seq.bpm')},lanes,control:{t0:sess.ctl.t0||0,dur:sess.ctl.dur||0,init:sess.ctl.init,ev:sess.ctl.ev},
-    note:'Raw takes of the Conflict Rack Play Rack. WAV files are 32-bit float. Events: b=param, m=modulation, p=data play/pause, dt=data time, f=[H,root,bassLevel,bassPitch,bassOnset].'};
+  const json={format:'conflictron-take',version:1,created:new Date(sess.created).toISOString(),tempo:{mode:E('seq.mode')===1?'locked':'free',bpm:E('seq.bpm')},lanes,control:{t0:sess.ctl.t0||0,dur:sess.ctl.dur||0,init:sess.ctl.init,ev:sess.ctl.ev},
+    note:'Raw takes of the Conflictron Play Rack. WAV files are 32-bit float. Events: b=param, m=modulation, p=data play/pause, dt=data time, f=[H,root,bassLevel,bassPitch,bassOnset].'};
   files.unshift({name:'session.json',bytes:new TextEncoder().encode(JSON.stringify(json))});return files;
 }
 
 /* the folder handle is remembered in IndexedDB so the folder is chosen once */
-export const idb=()=>new Promise((res,rej)=>{const r=indexedDB.open('conflictrack-playrack',1);r.onupgradeneeded=()=>r.result.createObjectStore('h');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+export const idb=()=>new Promise((res,rej)=>{const r=/* the old name is kept, so the chosen takes folder is still known */indexedDB.open('conflictrack-playrack',1);r.onupgradeneeded=()=>r.result.createObjectStore('h');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
 
 export const idbGet=async k=>{const d=await idb();return new Promise(res=>{const q=d.transaction('h').objectStore('h').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)})};
 
@@ -30,7 +30,7 @@ export const idbPut=async(k,v)=>{const d=await idb();return new Promise(res=>{co
 export async function takesDir(pick){
   let h=await idbGet('dir').catch(()=>null);
   if(h&&!pick){let p=await h.queryPermission({mode:'readwrite'});if(p!=='granted')p=await h.requestPermission({mode:'readwrite'});if(p==='granted')return h}
-  h=await window.showDirectoryPicker({id:'conflict-rack-takes',mode:'readwrite'});
+  h=await window.showDirectoryPicker({id:'conflictron-takes',mode:'readwrite'});
   if(h.name!=='takes')h=await h.getDirectoryHandle('takes',{create:true});
   await idbPut('dir',h);return h;
 }
@@ -48,7 +48,7 @@ export async function saveTake(opt){
 }
 
 export async function loadFiles(map){ // map: name -> Uint8Array
-  const js=map['session.json'];if(!js)throw new Error('session.json missing');const j=JSON.parse(new TextDecoder().decode(js));if(j.format!=='conflict-rack-take')throw new Error('not a take');
+  const js=map['session.json'];if(!js)throw new Error('session.json missing');const j=JSON.parse(new TextDecoder().decode(js));if(!['conflictron-take','conflict-rack-take'].includes(j.format))throw new Error('not a take');
   stopT();sess.clips=[];sess.nextId=1;sess.sel=null;
   Object.keys(j.lanes).forEach(l=>j.lanes[l].forEach(c=>{const b=map[c.file];if(!b)return;const w=parseWav(b);const k=addClip(l,w.ch,w.sr,c.start,{off:c.off,dur:c.dur,mute:c.mute,loop:c.loop});if(c.id>=sess.nextId)sess.nextId=c.id+1;k.id=c.id}));
   sess.ctl={init:j.control.init,ev:j.control.ev||[],t0:j.control.t0||0,dur:j.control.dur||0};sess.sel=null;showClip();say('Loaded take: '+sess.clips.length+' clips, '+sess.ctl.ev.length+' control events.');

@@ -1,5 +1,5 @@
 {
-  "name": "conflict-rack-tests",
+  "name": "conflictron-tests",
   "private": true,
   "description": "Headless Chrome tests for the Play Rack. Run: npm install && npm test",
   "scripts": {
