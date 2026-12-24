@@ -12,3 +12,6 @@ python3 -c 'import json; d=json.load(open("rack/data.json")); assert len(d["core
 install -m 644 rack/data.json ../site/rack/.data.json.new
 mv ../site/rack/.data.json.new ../site/rack/data.json
 find data -type f -mtime +7 -delete
+# reached only when everything above worked: tell the monitor. It alerts when these pings stop.
+HEALTHCHECK_URL=$(sed -n 's/^HEALTHCHECK_URL=//p' .env 2>/dev/null || true)
+[ -z "$HEALTHCHECK_URL" ] || curl -fsS -m 20 --retry 3 -o /dev/null "$HEALTHCHECK_URL" || echo "health ping failed"
