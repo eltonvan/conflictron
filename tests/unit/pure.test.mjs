@@ -9,7 +9,7 @@ const R = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'r
 const mod = p => import(path.join(R, p));
 
 const PURE = ['core/util.js', 'core/params.js', 'core/registry.js', 'core/modulation.js', 'core/presets.js', 'core/state.js', 'core/hooks.js',
-  'audio/scale.js', 'data/feeds.js', 'data/kinds.js', 'data/ladder.js', 'play/synth-math.js', 'play/notes.js', 'play/yin.js', 'play/wav.js', 'play/zip.js'];
+  'audio/scale.js', 'data/feeds.js', 'data/kinds.js', 'data/ladder.js', 'audio/chain-math.js', 'play/war-bank.js', 'play/synth-math.js', 'play/notes.js', 'play/yin.js', 'play/wav.js', 'play/zip.js'];
 
 test('pure modules touch neither the DOM nor the audio API', () => {
   for (const f of PURE) {
@@ -138,4 +138,14 @@ test('synth maths: key tracking, filter envelope, bend, LFO routing, voice steal
   const c = M.softClipCurve(0.5, 64); assert.equal(c.length, 64); assert.ok(Math.abs(c[63] - 1) < 1e-9 && Math.abs(c[0] + 1) < 1e-9 && Math.abs(c[32] - c[31] - (c[33] - c[32])) < 0.5);
   assert.deepEqual(M.presetValues('INIT'), M.SYNTH_INIT); assert.equal(M.presetValues('BASS').mode, 1); assert.equal(M.presetValues('BASS').wave1, 2);
   for (const n of Object.keys(M.SYNTH_PRESETS)) for (const k of Object.keys(M.SYNTH_PRESETS[n])) assert.ok(k in M.SYNTH_INIT, `${n}.${k} is a known parameter`);
+});
+
+test('effect chain maths: bypass rule, quick settings, curves, pitch shifter; army bank', async () => {
+  const C = await mod('audio/chain-math.js'), B = await mod('play/war-bank.js');
+  assert.ok(C.isNeutral(C.fxValues('CLEAN'))); assert.ok(C.isNeutral({ ...C.fxValues('CLEAN'), fxCut: 300, fxEchoT: 0.9 }), 'shape knobs alone do not switch the chain on');
+  const P = Object.fromEntries(C.FXP.map(p => [p[0], p]));
+  for (const n of Object.keys(C.FXPRE)) { if (n !== 'CLEAN') assert.ok(!C.isNeutral(C.fxValues(n)), n); for (const [k, v] of Object.entries(C.FXPRE[n])) assert.ok(P[k] && v >= P[k][2] && v <= P[k][3], `${n}.${k} in range`); }
+  for (const c of [C.driveC(0.8), C.crushC(0.8)]) { assert.ok(c.every(v => Math.abs(v) <= 1)); assert.ok(Math.abs(c[(c.length - 1) / 2]) < 1e-9, 'silence stays silent'); }
+  assert.ok(Math.abs(C.shiftRate(12, 0.1).hz - 10) < 1e-9 && C.shiftRate(12, 0.1).dir === -1 && C.shiftRate(-12, 0.1).dir === 1);
+  assert.equal(B.WAR.length, 16); assert.equal(new Set(B.WAR.map(w => w.id)).size, 16); assert.ok(B.far(1).lp < 400 && B.far(1).g < B.far(0).g && B.sizeOf(0.5).f === 1);
 });

@@ -1,5 +1,5 @@
 /* @auto-imports */
-import { devs, fx } from '../audio/engine.js';
+import { devs, fx, mkPlayBus } from '../audio/engine.js';
 import { SCALE } from '../audio/scale.js';
 import { hooks } from '../core/hooks.js';
 import { E, base } from '../core/registry.js';
@@ -52,7 +52,7 @@ export function initHope(){
   hooks.init=()=>{
     const g=state.ctx.createGain(),an=state.ctx.createAnalyser();an.fftSize=256;g.connect(an);g.connect(fx.master);devs.bassPlay={in:g,out:g,an,buf:new Float32Array(256)};
     A.pb=state.ctx.createGain();A.pb.connect(g);A.lane={};['ch1','ch2','master'].forEach(l=>{const x=state.ctx.createGain();x.connect(A.pb);A.lane[l]=x});
-    ['pad','keys'].forEach(id=>{const g=state.ctx.createGain(),an=state.ctx.createAnalyser();an.fftSize=256;g.connect(an);g.connect(fx.master);devs[id]={in:g,out:g,an,buf:new Float32Array(256)}});
+    ['pad','keys','war'].forEach(mkPlayBus);
     initSynth();
     mkStrip(1);mkStrip(2);A.built=true;
     const url=URL.createObjectURL(new Blob([WORKLET],{type:'text/javascript'}));

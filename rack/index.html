@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="css/monitor.css">
 <link rel="stylesheet" href="css/sequencer.css">
 <link rel="stylesheet" href="css/play.css">
+<link rel="stylesheet" href="css/panel.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -96,6 +97,9 @@
  <div class="rackwrap">
   <div class="rail" aria-hidden="true"></div>
   <div class="rackin">
+    <div id="rackOut"></div>
+    <div id="rack" role="tabpanel" aria-labelledby="tabRack"></div>
+    <div id="rackPlay" role="tabpanel" aria-labelledby="tabPlay" hidden></div>
     <div class="toprow">
       <section class="dev" id="mon" style="--face:#2a2d33;--c:#f0c15a">
         <div class="dh"><span class="led on"></span><b>DATA MONITOR</b><span class="sp"></span></div>
@@ -105,8 +109,6 @@
         </div>
       </section>
     </div>
-    <div id="rack" role="tabpanel" aria-labelledby="tabRack"></div>
-    <div id="rackPlay" role="tabpanel" aria-labelledby="tabPlay" hidden></div>
     <footer>
 Data: GDELT 1.0 daily events for 2026-12-18 (media-reported, not ground truth; the US is muted by default). Time of day is a proxy from processing order, since the daily file has no clock time. There are no casualty figures in GDELT events: counts come from the articles' own text (GKG), are noisy, and are sanitised by the rules in docs/SOUND_MAPPING.md. These events are real harm to real people: this is a tool for awareness, not a spectacle. Non-commercial use.
     </footer>

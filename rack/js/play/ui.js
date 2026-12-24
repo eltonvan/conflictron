@@ -34,7 +34,7 @@ export function buildExtras(){
   const sb=document.createElement('p');sb.id='seqMsg';sb.className='snote';sb.setAttribute('aria-live','polite');$('#seqNote').before(sb);
 }
 
-export function setTab(w){state.tab=w;const pl=w==='play';$('#rack').hidden=pl;$('#rackPlay').hidden=!pl;$('#tabRack').setAttribute('aria-selected',!pl);$('#tabPlay').setAttribute('aria-selected',pl);document.body.dataset.tab=w;$('#rackcol').scrollTop=0}
+export function setTab(w){state.tab=w;const pl=w==='play';$('#rack').hidden=pl;$('#rackOut').hidden=pl;$('#rackPlay').hidden=!pl;$('#tabRack').setAttribute('aria-selected',!pl);$('#tabPlay').setAttribute('aria-selected',pl);document.body.dataset.tab=w;$('#rackcol').scrollTop=0}
 
 export function btns(){
   const st=T.state;$('#tPlay').classList.toggle('on',st==='play'||st==='rec');$('#tPlay').setAttribute('aria-label',st==='play'||st==='rec'?'pause':'play');

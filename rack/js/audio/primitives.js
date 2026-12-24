@@ -1,11 +1,12 @@
 /* @auto-imports */
-import { devs, fx } from './engine.js';
+import { devs } from './engine.js';
 import { hooks } from '../core/hooks.js';
 import { state } from '../core/state.js';
 import { clamp } from '../core/util.js';
 /* @end-auto-imports */
-export function out(devId,t,dur,pan,wet){const g=state.ctx.createGain(),p=state.ctx.createStereoPanner();p.pan.value=clamp(pan,-1,1);g.connect(p);p.connect(devs[devId].in);
-  const s=state.ctx.createGain();s.gain.value=wet*hooks.hopeScale(devId);p.connect(s);s.connect(fx.revIn);
+/* `state.busTo` sends a data voice to another bus: the keyboard plays the army voices on its own bus */
+export function out(devId0,t,dur,pan,wet){const devId=state.busTo||devId0;const g=state.ctx.createGain(),p=state.ctx.createStereoPanner();p.pan.value=clamp(pan,-1,1);g.connect(p);p.connect(devs[devId].in);
+  const s=state.ctx.createGain();s.gain.value=wet*hooks.hopeScale(devId);p.connect(s);s.connect(devs[devId].send);
   setTimeout(()=>{try{g.disconnect();p.disconnect();s.disconnect()}catch(e){}},Math.max(0,(t-state.ctx.currentTime+dur+0.6)*1000));return g}
 
 export function env(g,t,a,dur,pk,rel){const h=Math.max(t+a,t+dur-rel);g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(pk,t+a);g.gain.setValueAtTime(pk,h);g.gain.exponentialRampToValueAtTime(0.0001,h+rel)}

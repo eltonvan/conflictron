@@ -23,8 +23,9 @@ const INIT = `(() => {
 const FIXTURE = require('path').join(__dirname, 'fixtures', 'data_20261218.json');
 
 async function cases(url, browser) {
-  const out = {};
-  for (const id of [null, 'drone', 'pulse', 'shaker', 'strings', 'wood', 'weapons', 'bass', 'sev']) {
+  const out = {}, ids = [null, 'drone', 'pulse', 'shaker', 'strings', 'wood', 'weapons', 'bass', 'sev'];
+  ids.forEach(id => { out[id || 'all'] = null; });                      // keeps the order in the file
+  const one = async id => {
     const page = await browser.newPage();
     await page.addInitScript(INIT);
     const errs = []; page.on('pageerror', e => errs.push(e.message));
@@ -41,7 +42,8 @@ async function cases(url, browser) {
       pick.push(...D.filter(e => !e[14] && e[17] > 500).slice(0, 1));                                                  // a cumulative swell
       R.controlTick();
       // controlTick glides bus gains from their start value; set the targets at once so a solo case contains only its device
-      Object.keys(R.devs).forEach(k => { const g = R.devs[k].in.gain, v = (!id || id === k) ? R.E(k + '.level') : 0; g.cancelScheduledValues(0); g.value = v; });
+      Object.keys(R.devs).forEach(k => { const g = R.devs[k].in.gain, v = (!id || id === k) ? R.E(k + '.level') : 0; g.cancelScheduledValues(0); g.value = v;
+        const s = R.devs[k].send.gain; s.cancelScheduledValues(0); s.value = v / R.PD[k + '.level'].def; });   // the reverb send follows the level
       pick.forEach((e, i) => R.fireEvent(e, 0.3 + i * 0.3));
       for (let i = 0; i < 16; i++) { R.kick(0.3 + i * 0.5, i % 4 ? 0.6 : 1); R.shaker(0.3 + i * 0.5 + 0.25, 0.8); }
       R.controlTick();
@@ -54,7 +56,8 @@ async function cases(url, browser) {
     out[id || 'all'] = r;
     if (errs.length) out[id || 'all'].errors = errs;
     await page.close();
-  }
+  };
+  for (let i = 0; i < ids.length; i += 3) await Promise.all(ids.slice(i, i + 3).map(one));   // three offline renders at a time
   return out;
 }
 
@@ -82,11 +85,12 @@ function renderDiff(a, b) {            // compares two render result sets; retur
   await page.waitForFunction(() => /loaded/.test(document.querySelector('#status').textContent), null, { timeout: 15000 });
   const res = { };
   const reg = await page.evaluate(() => { const R = window.rack; return JSON.stringify({
-    dev: R.DEV.map(d => ({ id: d.id, title: d.title, play: !!d.play, note: d.note, params: d.params.map(p => [p[0], p[1], p[2], p[3], p[4], Object.fromEntries(Object.entries(p[5] || {}).map(([k, v]) => [k, typeof v === 'function' ? v.toString() : v]))]) })),
+    dev: R.DEV.map(d => ({ id: d.id, title: d.title, play: !!d.play, note: d.note, params: d.params.concat(d.fx || []).map(p => [p[0], p[1], p[2], p[3], p[4], Object.fromEntries(Object.entries(p[5] || {}).map(([k, v]) => [k, typeof v === 'function' ? v.toString() : v]))]) })),
     presets: R.PRESETS, defmod: R.DEFMOD, src: R.SRC, kinds: R.KINDS }); });
   res.registry = { hash: sha(reg), devices: JSON.parse(reg).dev.map(d => d.id + ':' + d.params.length).join(' ') };
   res.feeds = await page.evaluate(() => { const R = window.rack, o = {}; for (const t of [400, 736, 900, 1200]) { R.jumpTo(t); R.updateSources(0); o[t] = Object.fromEntries(Object.entries(R.srcVal).map(([k, v]) => [k, +v.toFixed(6)])); } return o; });
   res.ui = await page.evaluate(() => ({
+    out: [...document.querySelectorAll('#rackOut > *')].map(e => e.id || e.className).join(' '), panels: [...document.querySelectorAll('.panel > .dev')].map(e => e.id).join(' '),
     rack: [...document.querySelectorAll('#rack > *')].map(e => e.id || e.className).join(' '),
     play: [...document.querySelectorAll('#rackPlay > *')].map(e => e.id || e.className).join(' '),
     knobs: document.querySelectorAll('.k').length, faders: document.querySelectorAll('.fcol').length, selects: document.querySelectorAll('.s').length, toggles: document.querySelectorAll('.lb').length,
@@ -104,6 +108,7 @@ function renderDiff(a, b) {            // compares two render result sets; retur
   let bad = 0; const cmp = (name, a, b) => { const same = JSON.stringify(a) === JSON.stringify(b); if (!same) { bad++; console.log('DIFF', name); } return same; };
   if (base && !process.argv.includes('--update')) {
     cmp('registry', res.registry, base.registry); cmp('feeds', res.feeds, base.feeds); { const d = renderDiff(res.render, base.render); if (d.length) { bad++; d.forEach(x => console.log('DIFF render:', x)); } }
+    cmp('panels', [res.ui.out, res.ui.panels], [base.ui.out, base.ui.panels]);
     const { knobs, faders, selects, toggles, inputs, tabs, rack, play } = res.ui; const b = base.ui;
     cmp('ui structure', { knobs, faders, selects, toggles, inputs, tabs, rack, play }, { knobs: b.knobs, faders: b.faders, selects: b.selects, toggles: b.toggles, inputs: b.inputs, tabs: b.tabs, rack: b.rack, play: b.play });
     console.log(bad ? bad + ' difference(s) from baseline.json' : 'identical to baseline.json');

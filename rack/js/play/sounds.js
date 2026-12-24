@@ -79,34 +79,36 @@ export function chimes(midi, vel, t) {
 }
 
 /* ---- conflict sounds: the same voices the data plays, here under your fingers. They use the settings of their own device
-   (strings level and attack, weapons tune, severity brightness, ...) and go through that device's bus; keys.level scales them. ---- */
-export const lvl = () => E('keys.level') / 0.8;
+   (strings level and attack, weapons tune, severity brightness, ...) but sound on the keyboard's bus, so the keyboard's
+   effects, level and meter apply to them. ---- */
+export const lvl = id => E(id + '.level') / 0.8;                  // the device's level, relative to the keyboard's default level
 export const foldInto = (m, lo, hi) => { while (m < lo) m += 12; while (m > hi) m -= 12; return m; };
 export const activeC = { dread: 0 };
 
 /* army: a string section. The key picks the instrument as in the data: double bass, cello, viola, violin from low to high */
 export function army(midi, vel, t) {
   const cls = midi < 48 ? 0 : midi < 60 ? 1 : midi < 72 ? 2 : 3, m = foldInto(midi, STR[cls].lo, STR[cls].hi), dur = 1.6 + vel * 1.4;
-  bow(cls, t, m, dur, 0.5 * vel * lvl(), -0.3, 0.45);
-  bow(cls, t + 0.015, m, dur, 0.4 * vel * lvl(), 0.3, 0.45);                                            // two players: the section
-  if (m - 12 >= STR[cls].lo) bow(cls, t + 0.03, m - 12, dur, 0.3 * vel * lvl(), 0, 0.45);               // and the octave below
+  bow(cls, t, m, dur, 0.5 * vel * lvl('strings'), -0.3, 0.45);
+  bow(cls, t + 0.015, m, dur, 0.4 * vel * lvl('strings'), 0.3, 0.45);                                            // two players: the section
+  if (m - 12 >= STR[cls].lo) bow(cls, t + 0.03, m - 12, dur, 0.3 * vel * lvl('strings'), 0, 0.45);               // and the octave below
 }
 /* dread: a slow brass swell on the key's note with a semitone above it (the phrygian second), very low */
 export function dread(midi, vel, t) {
   if (activeC.dread >= 2) return; activeC.dread++; setTimeout(() => activeC.dread--, 8000);
   const m = foldInto(midi, 28, 46);
-  swell(t, m, 0.6 * vel * lvl(), 0, 2000); swell(t + 0.05, m + 1, 0.35 * vel * lvl(), 0, 1200);
+  swell(t, m, 0.6 * vel * lvl('sev'), 0, 2000); swell(t + 0.05, m + 1, 0.35 * vel * lvl('sev'), 0, 1200);
 }
 /* drums: artillery. Timpani on the key's pitch, a bass drum under it for hard hits */
 export function drums(midi, vel, t) {
   const f = 440 * Math.pow(2, (foldInto(midi, 36, 60) - 12 - 69) / 12);
-  tomHit(t, f, 0.7 + vel * 0.9, 0.6 * vel * lvl(), 0, 0.5); if (vel > 0.65) kick(t, 0.6 * vel * lvl());
+  tomHit(t, f, 0.7 + vel * 0.9, 0.6 * vel * lvl('weapons'), 0, 0.5); if (vel > 0.65) kick(t, 0.6 * vel * lvl('pulse'));
 }
 /* brass: one brass note (the mass-violence voice), key folded to the brass range */
-export function brassKey(midi, vel, t) { brass(t, foldInto(midi, 34, 58), 0.45 * vel * lvl(), 0, vel); }
+export function brassKey(midi, vel, t) { brass(t, foldInto(midi, 34, 58), 0.45 * vel * lvl('sev'), 0, vel); }
 /* woods: a staccato woodwind note, as for one person killed (the key's own pitch) */
-export function woods(midi, vel, t) { wood(t, foldInto(midi, 46, 84), 0.3, 0.7 * vel * lvl(), R(-0.3, 0.3), 0.4); }
+export function woods(midi, vel, t) { wood(t, foldInto(midi, 46, 84), 0.3, 0.7 * vel * lvl('wood'), R(-0.3, 0.3), 0.4); }
 
+const onKeys = (f, midi, vel, t) => { state.busTo = 'keys'; try { f(midi, vel, t); } finally { state.busTo = null; } };
 /* the voice of one key press, by the selected patch */
 export function keysVoice(midi, vel, t) {
   switch (E('keys.patch') | 0) {
@@ -114,11 +116,11 @@ export function keysVoice(midi, vel, t) {
     case 2: return waves(midi, vel, t);
     case 3: return rain(midi, vel, t);
     case 4: return chimes(midi, vel, t);
-    case 5: return army(midi, vel, t);
-    case 6: return dread(midi, vel, t);
-    case 7: return drums(midi, vel, t);
-    case 8: return brassKey(midi, vel, t);
-    case 9: return woods(midi, vel, t);
+    case 5: return onKeys(army, midi, vel, t);
+    case 6: return onKeys(dread, midi, vel, t);
+    case 7: return onKeys(drums, midi, vel, t);
+    case 8: return onKeys(brassKey, midi, vel, t);
+    case 9: return onKeys(woods, midi, vel, t);
     case 10: return synthOn(midi, vel, t);
     default: return voice('keys', midi, vel, t);
   }

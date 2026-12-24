@@ -13,6 +13,7 @@ export const state={
   pendC: [],
   pendT: [],
   solo: null,
+  busTo: null,
   srcVal: {density:0,darkness:0,latitude:0.5,attention:0,rate:0,casualties:0,lfo1:0,lfo2:0,bassLevel:0,bassPitch:0,bassOnset:0,hope:0,padX:0.5,padY:0.4},
   rootMidi: 36,
   stepIdx: 0,

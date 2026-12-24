@@ -4,6 +4,8 @@ import { devs, fx, initAudio } from '../audio/engine.js';
 import { fireEvent } from '../audio/events.js';
 import { SCALE, scaleIvs } from '../audio/scale.js';
 import { hooks } from '../core/hooks.js';
+import { hear } from '../devices/audition.js';
+import { showDevice } from '../ui/panel.js';
 import { computeEff } from '../core/modulation.js';
 import { fromN, toN } from '../core/params.js';
 import { DEFMOD, PRESETS } from '../core/presets.js';
@@ -18,4 +20,4 @@ import { shaker } from '../devices/shaker.js';
 window.SCALE=SCALE; window.HOPE=0;
 window.rack={DEV,PD,base,mod,eff,ui,PRESETS,DEFMOD,SRC,KINDS,hooks,SCALE,scaleIvs,muted,E,toN,fromN,jumpTo,updateSources,computeEff,initAudio,fireEvent,kick,shaker,controlTick,
   get DATA(){return state.DATA},get ctx(){return state.ctx},devs,fx,get srcVal(){return state.srcVal},get rootMidi(){return state.rootMidi},get curBpm(){return state.curBpm},
-  setSolo(id){state.solo=id},setBpm(b){state.curBpm=b}};
+  hear,showDevice,setSolo(id){state.solo=id},setBpm(b){state.curBpm=b}};

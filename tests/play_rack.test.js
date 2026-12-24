@@ -146,7 +146,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   ok(await page.evaluate(() => !!document.querySelector('#seq #io #pr-dev') && !!document.querySelector('#seq #io #pr-out') && !!document.querySelector('#seq #io #pr-en')), 'audio input / output pickers sit in the left column');
   ok(await page.evaluate(() => [...document.querySelectorAll('#pr-out option')].some(o => o.value === '' && /default/.test(o.textContent))), 'output list offers the system default');
   const grid = await page.evaluate(() => ({ pads: document.querySelectorAll('.pad').length, keys: document.querySelectorAll('.kb button').length, xy: !!document.querySelector('.xy') }));
-  ok(grid.pads === 16 && grid.keys === 25 && grid.xy, '4x4 pads, 25-key keyboard and the XY pad are built', grid);
+  ok(grid.pads === 16 && grid.keys === 37 && grid.xy, '4x4 pads, 37-key keyboard and the XY pad are built', grid);
   await setP('drone.rootSrc', 2); await sleep(400);   // fixed data root, so the scale does not move under the test
   await page.evaluate(() => { PLAYRACK.H = 0; PLAYRACK.HITS.length = 0; });
   const padNames = await page.evaluate(() => [...document.querySelectorAll('.pad')].map(p => p.title));
@@ -160,10 +160,10 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   ok(await page.evaluate(() => PLAYRACK.HITS.slice(-1)[0].midi === PLAYRACK.padNotes(15)[0]), 'key 4 is the top-right pad (highest)');
   await setP('pad.mode', 1); await sleep(120); await page.evaluate(() => PLAYRACK.HITS.length = 0); await page.keyboard.press('a'); await sleep(60);
   ok(await page.evaluate(() => PLAYRACK.HITS.length) === 3, 'chords mode: one pad hit plays a triad');
-  await setP('pad.mode', 2); await sleep(120); await page.evaluate(() => PLAYRACK.HITS.length = 0); await page.keyboard.press('x'); await sleep(60);
-  ok(await page.evaluate(() => PLAYRACK.HITS.length) === 0, 'samples mode is a silent stub');
+  await setP('pad.mode', 2); await sleep(120); await page.evaluate(() => { PLAYRACK.HITS.length = 0; PLAYRACK.H = 0; }); await page.keyboard.press('x'); await sleep(60);
+  ok(await page.evaluate(() => PLAYRACK.HITS.length === 1 && PLAYRACK.HITS[0].src === 'war' && PLAYRACK.H === 0), 'army mode: a pad plays the army bank and does not raise H');
   await setP('pad.mode', 0); await sleep(120);
-  await page.evaluate(() => document.querySelector('.kb button[data-m="0"]').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })));
+  await page.evaluate(() => document.querySelector('.kb button[data-m="12"]').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })));
   ok(await page.evaluate(() => PLAYRACK.HITS.slice(-1)[0].src === 'keys' && PLAYRACK.HITS.slice(-1)[0].midi === 48), 'clicking the keyboard plays C3 on the keys voice');
   ok(await page.evaluate(() => document.body.dataset.seq) !== 'full', 'pad key S does not expand the sequencer on the Play tab');
   // pads and XY recorded in the CONTROL lane, then replayed
@@ -184,7 +184,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await page.click('#tabPlay');
   await page.evaluate(() => { if (document.querySelector('#play').textContent === 'PAUSE') document.querySelector('#play').click(); });   // pause the data so only the keys are heard
   await sleep(1500);
-  const BUS = ['keys', 'keys', 'keys', 'keys', 'keys', 'strings', 'sev', 'weapons', 'sev', 'wood'];
+  const BUS = ['keys', 'keys', 'keys', 'keys', 'keys', 'keys', 'keys', 'keys', 'keys', 'keys'];   // the conflict sounds use the data voices, on the keyboard's bus
   for (const [i, name] of ['tone', 'bird', 'waves', 'rain', 'chimes', 'army', 'dread', 'drums', 'brass', 'woods'].entries()) {
     await page.click(`.kpatch button[data-p="${i}"]`);
     const r = await page.evaluate(async (bus) => {
@@ -229,7 +229,6 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
   console.log('6. page health');
   ok(errors.length === 0, 'no console errors or warnings during the whole run', errors);
-  await page.screenshot({ path: path.join(__dirname, '..', 'docs', 'screens', 'play-rack-1440x900.png') });
   await browser.close(); server.close();
   console.log('\n' + pass + ' passed, ' + fail + ' failed');
   process.exit(fail ? 1 : 0);

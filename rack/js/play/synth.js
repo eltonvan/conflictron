@@ -18,7 +18,7 @@ export const synthState = S;
 export function initSynth() {
   const c = state.ctx, g = c.createGain(), an = c.createAnalyser(), lim = c.createDynamicsCompressor(); an.fftSize = 256;
   lim.threshold.value = -10; lim.knee.value = 6; lim.ratio.value = 10; lim.attack.value = 0.003; lim.release.value = 0.15;      // a full chord of 16 voices must not clip
-  g.connect(lim); lim.connect(an); lim.connect(fx.master);
+  g.connect(lim); lim.connect(an); lim.connect(fx.play);
   devs.synth = { in: g, out: lim, an, buf: new Float32Array(256) };
   S.rev = c.createGain(); g.connect(S.rev); S.rev.connect(fx.revIn);
   S.dly = c.createGain(); g.connect(S.dly); S.dly.connect(fx.dly);

@@ -458,3 +458,13 @@ Your playing steers the data. Signal path of a strip:
 
 ## 6. How the two racks meet in the code
 The PLAY modules (`rack/js/play/`) are separate from the data rack; it touches the data rack only through `hooks` (`hopeScale`, `afterRoot`, `tick`, `draw`, `init`, `bpm`, `seqDraw`), the shared scale object, the shared parameter registry and the feeds. That is why every Play control is modulatable, preset-able and recorded like the rest. Tests: `tests/play_rack.test.js`.
+
+## Added 2026-12-24
+| Module | What it does |
+|---|---|
+| `audio/chain-math.js` (pure), `audio/chain.js` | The effect chain of each sound: parameters, quick settings, curves; the audio nodes, built only when an effect is on |
+| `devices/chains.js` | Gives the effect parameters to every sound (`extend` in `core/registry.js`) |
+| `devices/audition.js` | HEAR: a short phrase per sound |
+| `ui/panel.js` | The tabbed panels and the EFFECTS row |
+| `ui/glide.js` | Press and drag over keys or pads, per pointer |
+| `play/war-bank.js` (pure), `play/war.js`, `play/war-ui.js` | The army sounds: list, synthesis and loops, buttons |

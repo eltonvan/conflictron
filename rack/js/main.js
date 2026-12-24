@@ -9,7 +9,8 @@ import { initUi } from './play/ui.js';
 import { initPads } from './play/pads.js';
 import { initApi } from './play/api.js';
 import { initSynthUi } from './play/synth-ui.js';
+import { initWar } from './play/war-ui.js';
 import './app/debug.js';
 
 /* The Play modules attach to the finished rack in this order. */
-initHope(); initTakes(); initTimeline(); initUi(); initPads(); initSynthUi(); initApi();
+initHope(); initTakes(); initTimeline(); initUi(); initPads(); initSynthUi(); initWar(); initApi();

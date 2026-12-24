@@ -3,6 +3,7 @@
   "private": true,
   "description": "Headless Chrome tests for the Play Rack. Run: npm install && npm test",
   "scripts": {
+    "panel": "node panel.test.js",
     "test": "node play_rack.test.js",
     "baseline": "node baseline.js",
     "baseline:update": "node baseline.js --update",

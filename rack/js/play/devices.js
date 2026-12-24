@@ -7,7 +7,9 @@ dev('keys','MIDI KEYBOARD','#ff9a3c',[
  ['oct','octave',-2,2,0,{step:1}],
  ['vel','click velocity',0.1,1,0.8],
  ['patch','sound',0,10,0,{sel:['tone','bird','waves','rain','chimes','army','dread','drums','brass','woods','synth']}],
-],'Two octaves, played with the mouse or touch, and from a hardware MIDI keyboard (ENABLE MIDI). Pick a sound with the buttons. Hopeful: tone (the pad voice, X / Y of the pad shape it), bird, waves, rain, chimes. Conflict: army (strings), dread (low brass swell), drums (artillery), brass, woods (woodwind), played by the data voices with their own settings. Synth: the SYNTH device below. Hits are recorded in the CONTROL lane.');
+ ['drag','dragging the mouse',0,2,1,{sel:['one key only','slide over the keys','hold every key touched']}],
+ ['chord','each key plays',0,7,0,{sel:['one note','octave','fifth','minor chord','major chord','sus4 chord','dread (0 +1 +6)','wide (0 +7 +14)']}],
+],'Three octaves, for mouse, touch and a hardware MIDI keyboard (ENABLE MIDI). Press and drag to run over the keys, or let every touched key keep sounding until you let go (best with SYNTH). The effects below work on every sound except SYNTH, which has its own.');
 
 /* the keyboard synthesizer, next to the keyboard (play/synth.js) */
 dev('synth','SYNTH','#ff9a3c',[
@@ -40,15 +42,28 @@ dev('synth','SYNTH','#ff9a3c',[
  ['dly','delay send',0,1,0.15],
 ],'Two oscillators, sub and noise through a filter with its own envelope, then the amp envelope. Poly or mono with glide. The keyboard plays it when its sound is SYNTH (note-off, sustain pedal, pitch bend, mod wheel = more LFO, aftertouch = cutoff all work from a hardware keyboard). The quick sounds above set all knobs.');
 
+/* the army sounds (play/war.js) */
+dev('war','ARMY SOUNDS','#d9c07a',[
+ ['level','level',0,1.5,0.8],
+ ['size','size (light to heavy)',0,1,0.5],
+ ['dist','distance',0,1,0.15],
+ ['tune','tune (semi)',-24,24,0,{step:1}],
+ ['speed','speed (loops, bursts)',0.3,2.5,1,L({unit:'x'})],
+ ['spread','stereo spread',0,1,0.6],
+ ['vel','force',0.1,1,0.9],
+],'All synthesised, no recordings, not linked to the data. The upper row plays once, the lower row runs until you press it again. Distance makes a sound dull, quiet and roomy. The click pads can play this bank too (pad mode "army sounds").');
+
 dev('pad','CLICK PAD','#ff9a3c',[
  ['level','level',0,1.5,0.8],
- ['mode','pad mode',0,2,0,{sel:['notes (scale)','chords (scale)','samples (later)']}],
+ ['mode','pads play',0,3,0,{sel:['notes (scale)','chords (scale)','army sounds','the keyboard sound']}],
+ ['rep','while held, repeat',0,4,0,{sel:['off','1/8','1/16','1/16 triplets','1/32']}],
+ ['xy','XY pad moves',0,4,0,{sel:['tone: brightness, decay','filter: cutoff, resonance','pitch, echo','chop, ring mod','space, crush']}],
  ['oct','octave',-2,2,0,{step:1}],
  ['bump','H bump per hit',0,0.2,0.05],
  ['rev','reverb send',0,1,0.3],
  ['x','X: brightness',0,1,0.5],
  ['y','Y: decay',0,1,0.4],
-],'4x4 pads, also on the keys 1 2 3 4 / Q W E R / A S D F / Z X C V (bottom-left is the lowest). Notes and chords come from the current scale object, so they follow the root and mode the data and your bass set. Each hit raises H a little. X and Y are also feeds (padX, padY) and are recorded in the CONTROL lane, with the hits.');
+],'Click, drag across the pads, or use the keys 1 2 3 4 / Q W E R / A S D F / Z X C V. Notes and chords follow the scale of the data and your bass, and raise H a little (army sounds do not). The XY pad moves two effects of whatever the pads play; X and Y are also feeds (padX, padY).');
 
 export const strip=ch=>[
  ['level','level',0,1.5,0.9],
@@ -110,6 +125,6 @@ dev('seq','SEQUENCER SETTINGS','#ff9a3c',[
  ['loop','loop transport',0,1,0,{tog:1}],
 ],'Locked tempo is on while recording (box above) so the bar ruler and click stay steady. Free follows the data density, as in the data rack.');
 
-DEV.forEach(d=>{if(/^(in1|in2|bassPlay|pad|keys|synth|play|route|hope|seq)$/.test(d.id))d.play=true});
+DEV.forEach(d=>{if(/^(in1|in2|bassPlay|pad|keys|war|synth|play|route|hope|seq)$/.test(d.id))d.play=true});
 
-export const PLAYIDS=new Set(['in1','in2','bassPlay','pad','keys','synth']);
+export const PLAYIDS=new Set(['in1','in2','bassPlay','pad','keys','synth','war']);

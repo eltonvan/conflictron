@@ -1,8 +1,9 @@
 /* @auto-imports */
+import { chainTick, setSend } from './chain.js';
 import { devs, fx } from './engine.js';
 import { mtof } from './scale.js';
 import { hooks } from '../core/hooks.js';
-import { E, muted } from '../core/registry.js';
+import { E, PD, muted } from '../core/registry.js';
 import { state } from '../core/state.js';
 import { chordInt } from '../devices/drone.js';
 import { PLAYIDS } from '../play/devices.js';
@@ -18,8 +19,9 @@ export function controlTick(){
   state.drone.lfo.frequency.setTargetAtTime(E('drone.lfoRate'),now,0.1);state.drone.lfoG.gain.setTargetAtTime(E('drone.lfoDepth')*0.35,now,0.1);
   // buses
   const anySolo=state.solo!==null;
-  Object.keys(devs).forEach(id=>{const grp=PLAYIDS.has(id),on=!muted[id]&&(!anySolo||state.solo===id||(grp&&!PLAYIDS.has(state.solo)));devs[id].in.gain.setTargetAtTime(on?E(id+'.level')*hooks.hopeScale(id):0,now,T)});
+  Object.keys(devs).forEach(id=>{const grp=PLAYIDS.has(id),on=!muted[id]&&(!anySolo||state.solo===id||(grp&&!PLAYIDS.has(state.solo)));devs[id].in.gain.setTargetAtTime(on?E(id+'.level')*hooks.hopeScale(id):0,now,T);setSend(id,on?E(id+'.level')/PD[id+'.level'].def:0,now)});
+  chainTick();
   // fx
   fx.revG.gain.setTargetAtTime(E('fx.revMix')*1.2,now,T);fx.dg.gain.setTargetAtTime(E('fx.dlyMix'),now,T);fx.dfb.gain.value=E('fx.dlyFb');fx.dly.delayTime.setTargetAtTime(E('fx.dlyTime'),now,0.1);
-  fx.lp.frequency.setTargetAtTime(E('fx.lp'),now,T);fx.master.gain.setTargetAtTime(E('fx.master'),now,T);
+  fx.lp.frequency.setTargetAtTime(E('fx.lp'),now,T);fx.lpP.frequency.setTargetAtTime(E('fx.lp'),now,T);fx.master.gain.setTargetAtTime(E('fx.master'),now,T);
 }
