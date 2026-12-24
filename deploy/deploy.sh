@@ -12,4 +12,4 @@ rsync -az --delete --delete-excluded --exclude '.*' rack assets "$DEPLOY_HOST:$D
 # some files are owner-only here; the web server runs as another user
 ssh "$DEPLOY_HOST" "chmod -R u=rwX,go=rX $DIR/site"
 rsync -az deploy/compose.yml deploy/nginx.conf "$DEPLOY_HOST:$DIR/"
-ssh "$DEPLOY_HOST" "cd $DIR && docker compose up -d && docker compose exec -T web nginx -s reload"
+ssh "$DEPLOY_HOST" "cd $DIR && docker compose up -d --force-recreate"
