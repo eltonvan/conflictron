@@ -15,7 +15,7 @@ export async function boot(){
   ui['fx.revSize'].rng.addEventListener('change',buildIR);
   try{const r=await fetch('data.json');const j=await r.json();const sorted=[...j.density].sort((a,b)=>a-b),p90=sorted[Math.floor(sorted.length*0.9)]||1;
     state.DATA={core:j.core,ticks:j.ticks,places:j.places,dens:j.density.map(x=>x/p90),tone:j.tone};
-    $('#status').textContent=`${state.DATA.core.length} events + ${state.DATA.ticks.length} texture events loaded. Press POWER ON.`;$('#status').style.color='var(--ok)';jumpTo(E('data.start'))}
+    $('#status').textContent=`${state.DATA.core.length} events + ${state.DATA.ticks.length} texture events loaded${j.date?' (data of '+j.date+')':''}. Press POWER ON.`;$('#status').style.color='var(--ok)';jumpTo(E('data.start'))}
   catch(e){$('#status').textContent='data failed to load';$('#status').style.color='var(--bad)'}
   requestAnimationFrame(loop);
 }

@@ -5,7 +5,7 @@ casualties.csv (optional, from fetch_gkg_counts.py): one row per GKG count entry
 Count rules (design decisions v3, see docs/SOUND_MAPPING.md): keep a count only if the article carries a conflict theme AND the
 count's location country equals the event's country; drop counts above MAX_COUNT; an article's count goes to ONE event: the
 one nearest to the count's own location (within LOC_KM), else the event with the most articles. Other events get 0."""
-import csv, json, sys, os, math, collections
+import csv, json, sys, os, math, re, collections
 import filter_gdelt as F
 IX = F.IX; csv.field_size_limit(10**7)
 EXCL = {"COP","CRM","JUD","MED","LAB","BUS","EDU","ELI","LEG"}
@@ -97,6 +97,9 @@ matched = len(ks) + sum(1 for e in core if e[18] > 0 and not e[17])
 sm = [sum(dens[(i+j-7) % 1440] for j in range(15))/15 for i in range(1440)]
 tone_m = [(tsum[i]/tn[i]) if tn[i] else 0 for i in range(1440)]
 tone_m = [sum(tone_m[(i+j-7) % 1440] for j in range(15))/15 for i in range(1440)]
-json.dump({"ver":2,"date":rows[0][1][:4]+"-"+rows[0][1][4:6]+"-"+rows[0][1][6:],"kinds":KINDS,"core":sorted(core),"ticks":sorted(ticks),"places":places,
+# the day of the file (its name); the first row can be an old event that was only reported that day
+day = re.match(r"\d{8}", os.path.basename(events)); day = day.group() if day else max(r[1] for r in rows)
+os.makedirs("rack", exist_ok=True)
+json.dump({"ver":2,"date":day[:4]+"-"+day[4:6]+"-"+day[6:],"kinds":KINDS,"core":sorted(core),"ticks":sorted(ticks),"places":places,
            "density":[round(x,2) for x in sm],"tone":[round(x,2) for x in tone_m]}, open(os.path.join("rack","data.json"),"w"), separators=(",",":"))
 print("core", len(core), "ticks", len(ticks), "| events with casualty counts:", matched, "| articles with count entries:", len(cas), "| events with WOUND:", len(ws))

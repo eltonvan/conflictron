@@ -114,4 +114,4 @@ GDELT (free, cite it as the source), adsb.lol (ODbL, attribute), more feeds plan
 4. Real instrument samples instead of synthesis.
 
 ## Deploy
-`sh deploy/deploy.sh` uploads `rack/` and `assets/` (nothing else) to the ssh host in `DEPLOY_HOST` (environment or `.env`) and runs them in a read-only nginx container (`deploy/compose.yml`). No port is published: a reverse proxy or tunnel on the Docker network `edge_conflictron` serves `http://conflictron-web:8080`. The data does not update by itself: run `python3 update_day.py`, then deploy again.
+`sh deploy/deploy.sh` uploads `rack/` and `assets/` (nothing else) to the ssh host in `DEPLOY_HOST` (environment or `.env`) and runs them in a read-only nginx container (`deploy/compose.yml`). No port is published: a reverse proxy or tunnel on the Docker network `edge_conflictron` serves `http://conflictron-web:8080`. The deploy also installs a daily data update on the host (`deploy/update.sh`, cron at 02:20, 08:20 and 14:20 host time; it shows the day before yesterday, keeping the 24-hour delay; log in `apps/conflictron/pipeline/update.log`). The host's `data.json` is then newer than yours and a deploy leaves it alone.
