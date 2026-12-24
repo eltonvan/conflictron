@@ -5,8 +5,9 @@ import { state } from '../core/state.js';
 import { clamp } from '../core/util.js';
 import { replayStart } from './control-lane.js';
 import { LANES, T, armed, barSec, beatSec, caps, clipById, curPos, laneAudible, play, rew, scheduleClips, sess, sessLen } from './sequencer.js';
-import { download } from './takes.js';
-import { wavBytes } from './wav.js';
+import { mixdown } from './mix.js';
+import { mp3Bytes } from './mp3.js';
+import { download, preview } from './takes.js';
 import { $ } from '../ui/dom.js';
 /* @end-auto-imports */
 export const pxS=()=>state.TL.w/state.TL.span, xOf=t=>t*pxS(), tOf=x=>x/pxS();
@@ -18,7 +19,7 @@ export function seek(t){t=Math.max(0,t);if(T.state==='stop'||T.state==='count'){
 export function delClip(c){sess.clips=sess.clips.filter(x=>x!==c);if(sess.sel===c.id)sess.sel=null;showClip();if(T.state==='play')scheduleClips(curPos())}
 
 export function showClip(){
-  const c=clipById(sess.sel),bar=$('#clipbar');bar.hidden=!c;if(!c)return;
+  preview();const c=clipById(sess.sel),bar=$('#clipbar');bar.hidden=!c;if(!c)return;
   const set=(id,v)=>{const e=$(id);if(document.activeElement!==e)e.value=(+v).toFixed(2)};
   $('#cbName').textContent=c.lane.toUpperCase()+' #'+c.id;set('#cbStart',c.start);set('#cbOff',c.off);set('#cbDur',c.dur);
   $('#cbMute').setAttribute('aria-pressed',c.mute);$('#cbLoop').setAttribute('aria-pressed',c.loop);
@@ -76,6 +77,6 @@ export function initTimeline(){
     $('#cbDur').onchange=e=>{const c=sel();if(c){c.dur=clamp(+e.target.value||0.1,0.1,c.total-c.off);showClip();re()}};
     $('#cbMute').onclick=()=>{const c=sel();if(c){c.mute=!c.mute;showClip();re()}};$('#cbLoop').onclick=()=>{const c=sel();if(c){c.loop=!c.loop;showClip();re()}};
     $('#cbDel').onclick=()=>{const c=sel();if(c)delClip(c)};
-    $('#cbWav').onclick=()=>{const c=sel();if(c)download(c.lane+'-'+String(c.id).padStart(3,'0')+'.wav',new Blob([wavBytes(c.ch,c.sr)],{type:'audio/wav'}))};
+    $('#cbMp3').onclick=async()=>{const c=sel();if(!c)return;const sr=Math.min(48000,state.ctx.sampleRate);download(c.lane+'-'+String(c.id).padStart(3,'0')+'.mp3',await mp3Bytes(mixdown([c],sr),sr))};
   })();
 }

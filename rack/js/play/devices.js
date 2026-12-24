@@ -99,7 +99,7 @@ dev('play','INPUT / MONITOR','#ff9a3c',[
 dev('route','PATCH BAY','#ff9a3c',[
  ['c1_own','CH1 > own channel',0,1,1,{tog:1}],['c1_harm','CH1 > harmony',0,1,0,{tog:1}],['c1_hope','CH1 > hope',0,1,0,{tog:1}],['c1_rec','CH1 > recorder',0,1,1,{tog:1}],
  ['c2_own','CH2 > own channel',0,1,1,{tog:1}],['c2_harm','CH2 > harmony',0,1,1,{tog:1}],['c2_hope','CH2 > hope',0,1,1,{tog:1}],['c2_rec','CH2 > recorder',0,1,1,{tog:1}],
- ['m_rec','master > recorder',0,1,0,{tog:1}],['ctl_rec','control > recorder',0,1,1,{tog:1}],
+ ['m_rec','master > recorder',0,1,1,{tog:1}],['ctl_rec','control > recorder',0,1,1,{tog:1}],
 ],'Several destinations at once per strip. Own channel: the strip is heard through its FX. Harmony: its stable note becomes the root. Hope: its level raises H. Recorder: armed for the sequencer.');
 
 dev('hope','HOPE & HARMONY','#ff9a3c',[

@@ -12,7 +12,7 @@ import { LANES, T, armed, barSec, beatSec, beginRec, click, curPos, laneM, laneS
 import { A, RP, ST, say, stat } from './shared.js';
 import { stripLevel, stripParams } from './strips.js';
 import { synthTick } from './synth.js';
-import { loadTake, saveTake } from './takes.js';
+import { loadTake, preview, saveTake } from './takes.js';
 import { showClip } from './timeline.js';
 import { fallbackTrack } from './tracker.js';
 import { $, dh } from '../ui/dom.js';
@@ -64,11 +64,11 @@ export function initUi(){
   $('#tPlay').onclick=play;
   $('#tLoop').onclick=()=>{ui['seq.loop'].tog.click();btns()};
   $('#tSave').onclick=e=>saveTake({zip:e.shiftKey});
-  $('#tClr').onclick=()=>{stopT();T.pos=0;sess.clips=[];sess.ctl={init:null,ev:[]};sess.sel=null;showClip();say('Session cleared.')};
+  $('#tClr').onclick=()=>{stopT();T.pos=0;sess.clips=[];sess.ctl={init:null,ev:[]};sess.sel=null;T.takeStart=0;showClip();say('Session cleared.')};
   (()=>{ // lane buttons: M, S, R (R is the recorder box of the patch bay)
     document.querySelectorAll('#lanes .lane').forEach((row,i)=>{const l=LANES[i][0],b=row.querySelectorAll('button');
-      b[0].onclick=()=>{laneM[l]=!laneM[l];b[0].setAttribute('aria-pressed',laneM[l]);if(T.state==='play')scheduleClips(curPos())};
-      b[1].onclick=()=>{laneS[l]=!laneS[l];b[1].setAttribute('aria-pressed',laneS[l]);if(T.state==='play')scheduleClips(curPos())};
+      b[0].onclick=()=>{laneM[l]=!laneM[l];preview();b[0].setAttribute('aria-pressed',laneM[l]);if(T.state==='play')scheduleClips(curPos())};
+      b[1].onclick=()=>{laneS[l]=!laneS[l];preview();b[1].setAttribute('aria-pressed',laneS[l]);if(T.state==='play')scheduleClips(curPos())};
       b[2].onclick=()=>ui[LANES[i][2]].tog.click();b[2].title='arm for recording ('+LANES[i][2]+')';row._r=b[2]});
   })();
   document.addEventListener('keydown',e=>{if(state.tab!=='play'||e.ctrlKey||e.metaKey||e.altKey)return;const t=e.target,tag=t&&t.tagName;if(tag==='INPUT'||tag==='SELECT'||tag==='TEXTAREA'||tag==='BUTTON'||(t&&t.getAttribute&&t.getAttribute('role')==='slider'))return;

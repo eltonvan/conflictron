@@ -1,6 +1,6 @@
 {
  "registry": {
-  "hash": "65fcf92fa879cc98",
+  "hash": "8b7d30949cddd8ae",
   "devices": "fx:8 data:8 mod:3 drone:25 pulse:26 shaker:21 strings:28 wood:26 weapons:23 bass:19 sev:22 keys:22 synth:27 war:22 pad:24 in1:10 in2:10 bassPlay:1 play:4 route:10 hope:14 seq:9"
  },
  "feeds": {
@@ -84,7 +84,7 @@
  "render": {
   "all": {
    "events": 29,
-   "peak": 0.610679,
+   "peak": 0.610678,
    "rms": 0.174308,
    "env": [
     0.15946,

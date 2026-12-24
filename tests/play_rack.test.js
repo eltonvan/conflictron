@@ -117,6 +117,28 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   ok(await page.evaluate(() => PLAYRACK.T.state) === 'play', 'transport is playing');
   await page.click('#tStop');
 
+  console.log('3b. a take with the default arming: heard, listened to, downloaded as one MP3');
+  await page.evaluate(() => { document.querySelector('#tClr').click(); for (const k of ['route.c1_rec', 'route.c2_rec', 'route.m_rec', 'route.ctl_rec']) if (!base[k]) ui[k].tog.click(); });
+  await setP('in2.src', 1);
+  await page.click('#tRec'); await sleep(2500); await page.click('#tStop');
+  await page.waitForFunction(() => PLAYRACK.sess.clips.some(c => c.lane === 'master'), null, { timeout: 5000 });
+  await page.waitForFunction(() => { const a = document.querySelector('#tAudio'); return !a.hidden && a.duration > 0; }, null, { timeout: 15000 });
+  const au = await page.evaluate(() => ({ d: document.querySelector('#tAudio').duration, lanes: PLAYRACK.sess.clips.map(c => c.lane) }));
+  ok(au.d > 2 && au.d < 3.5, 'a player with the take appears (' + au.d.toFixed(2) + ' s; clips ' + au.lanes.join(', ') + ')');
+  await page.evaluate(() => document.querySelector('#tAudio').play()); await sleep(900);
+  const pl = await page.evaluate(() => ({ t: document.querySelector('#tAudio').currentTime, st: devs.bassPlay.an.context.state }));
+  ok(pl.t > 0.4 && pl.st === 'suspended', 'the player plays it and the rack is frozen meanwhile', pl);
+  await page.evaluate(() => document.querySelector('#tAudio').pause()); await sleep(300);
+  ok(await page.evaluate(() => devs.bassPlay.an.context.state) === 'running', 'the rack carries on after pause');
+  const [mp] = await Promise.all([page.waitForEvent('download'), page.click('#tMp3')]);
+  const mpPath = path.join(require('os').tmpdir(), 'rack-test-take.mp3'); await mp.saveAs(mpPath);
+  const mb = fs.readFileSync(mpPath);
+  ok(/\.mp3$/.test(mp.suggestedFilename()) && mb[0] === 0xff && (mb[1] & 0xe0) === 0xe0 && ((mb[3] >> 6) & 3) !== 3 && mb.length > 40000, 'one stereo MP3 downloads: ' + mp.suggestedFilename() + ', ' + mb.length + ' bytes');
+  fs.unlinkSync(mpPath);
+  await page.click('#tPlay'); await sleep(300);
+  ok(await page.evaluate(() => PLAYRACK.T.state === 'play' && PLAYRACK.T.pos0 < 0.2), 'transport play after a take starts at the take, not at its end');
+  await page.click('#tStop'); await page.evaluate(() => { PLAYRACK.sess.clips = []; PLAYRACK.T.pos = 0; });
+
   console.log('4. CONTROL lane: record and replay');
   await page.click('#tClr');
   await page.evaluate(() => { for (const k of ['route.c2_rec', 'route.c1_rec', 'route.m_rec']) if (base[k]) ui[k].tog.click(); if (!base['route.ctl_rec']) ui['route.ctl_rec'].tog.click(); });

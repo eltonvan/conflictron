@@ -2,6 +2,7 @@
 import { PD, base, mod } from '../core/registry.js';
 import { state } from '../core/state.js';
 import { jumpTo } from '../data/feeds.js';
+import { heardClips } from './mix.js';
 import { noteOn } from './pads.js';
 import { T, armed, laneAudible, sess } from './sequencer.js';
 import { RP, ST } from './shared.js';
@@ -35,7 +36,7 @@ export function replayRun(pos){
   while(RP.idx<ev.length&&ev[RP.idx].t<=pos){const e=ev[RP.idx++];
     if(e.b!==undefined&&PD[e.b]){base[e.b]=e.v;dirty=true}
     else if(e.m!==undefined&&PD[e.m]){mod[e.m]={src:e.s,amt:e.a};dirty=true}
-    else if(e.n){if(e.n[1]===0||pos-e.t<0.3)noteOn(e.n[0],e.n[1],e.n[2],{replay:true})}
+    else if(e.n){if(e.n[1]===0||(pos-e.t<0.3&&!heardClips(sess.clips,laneAudible).some(c=>c.lane==='master')))noteOn(e.n[0],e.n[1],e.n[2],{replay:true})}
     else if(e.p!==undefined){state.playing=!!e.p;$('#play').textContent=state.playing?'PAUSE':'PLAY'}
     else if(e.dt!==undefined){if(state.DATA&&Math.abs(state.dataT-e.dt)>0.25)jumpTo(e.dt)}
     else if(e.f){RP.H=e.f[0];RP.root=e.f[1];RP.lvl=e.f[2];RP.pitch=e.f[3];RP.onset=e.f[4]}}

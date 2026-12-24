@@ -9,7 +9,7 @@ const R = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'r
 const mod = p => import(path.join(R, p));
 
 const PURE = ['core/util.js', 'core/params.js', 'core/registry.js', 'core/modulation.js', 'core/presets.js', 'core/state.js', 'core/hooks.js',
-  'audio/scale.js', 'data/feeds.js', 'data/kinds.js', 'data/ladder.js', 'data/bleed.js', 'audio/chain-math.js', 'play/war-bank.js', 'play/synth-math.js', 'play/notes.js', 'play/yin.js', 'play/wav.js', 'play/zip.js'];
+  'audio/scale.js', 'data/feeds.js', 'data/kinds.js', 'data/ladder.js', 'data/bleed.js', 'audio/chain-math.js', 'play/war-bank.js', 'play/synth-math.js', 'play/notes.js', 'play/yin.js', 'play/wav.js', 'play/zip.js', 'play/mix.js'];
 
 test('pure modules touch neither the DOM nor the audio API', () => {
   for (const f of PURE) {
@@ -19,7 +19,7 @@ test('pure modules touch neither the DOM nor the audio API', () => {
 });
 
 test('every module imports only files that exist', () => {
-  const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(d, e.name)) : e.name.endsWith('.js') ? [path.join(d, e.name)] : []);
+  const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(d, e.name)) : e.name.endsWith('.js') && !d.endsWith('vendor') ? [path.join(d, e.name)] : []);
   for (const f of walk(R)) for (const m of fs.readFileSync(f, 'utf8').matchAll(/from '(\.[^']+)'|import '(\.[^']+)'/g))
     assert.ok(fs.existsSync(path.resolve(path.dirname(f), m[1] || m[2])), `${path.relative(R, f)} imports ${m[1] || m[2]}`);
 });
@@ -158,4 +158,15 @@ test('bleeding keyboard: dread starts it, hope washes it away, in between it sta
   run(3, 0.9, 1); assert.ok(S.wash > 0.2 && S.wash < 1, 'washing'); run(6, 0.9, 1); assert.ok(S.drips.length === 0 && S.film === 0 && S.wash === 0);
   const P = B.newBleed(4); for (let i = 0; i < 5; i++) B.played(P, 'conflict'); assert.ok(B.dreadOf(0.3, 0, P.push) > B.BLEED_AT);
   for (let i = 0; i < 12; i++) B.played(P, 'hope'); assert.ok(B.dreadOf(0.7, 0, P.push) < B.WASH_AT);
+});
+
+test('mixdown: heard clips, no doubling with the master, trim, lead silence, no clipping', async () => {
+  const { heardClips, mixdown } = await mod('play/mix.js');
+  const clip = (lane, start, v, extra) => Object.assign({ lane, start, off: 0, dur: 1, sr: 10, ch: [new Float32Array(10).fill(v)] }, extra);
+  const list = [clip('master', 2, 0.5), clip('ch1', 2, 0.5, { inMaster: true }), clip('ch2', 4, 0.25), clip('ch2', 0, 1, { mute: true })];
+  assert.deepEqual(heardClips(list, () => true).map(c => c.lane), ['master', 'ch2']);
+  assert.equal(heardClips(list, l => l === 'ch1').length, 1);                 // soloed, the channel is heard again
+  const [l, r] = mixdown(heardClips(list, () => true), 10);
+  assert.equal(l.length, 30); assert.equal(l[0], 0.5); assert.equal(l[15], 0); assert.equal(r[25], 0.25);
+  assert.ok(mixdown([clip('ch1', 0, 0.8), clip('ch2', 0, 0.8)], 10)[0][0] <= 0.991);
 });

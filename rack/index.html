@@ -74,11 +74,13 @@
       <canvas id="tl" tabindex="0" role="img" aria-label="Timeline in seconds with bars, clips and playhead. Click to move the playhead, double-click or press S to expand."></canvas>
     </div>
     <div class="trn tk" role="group" aria-label="Takes">
+      <button class="hb" id="tMp3" title="Download the recording as one stereo MP3 (what is not muted)">DOWNLOAD MP3</button>
       <button class="hb" id="tSave" title="Save the take: session.json + WAVs into a folder you choose once (default takes/), or a zip download">SAVE TAKE</button>
       <button class="hb" id="tLoad" title="Load a take: pick its folder, or session.json + the WAVs">LOAD</button>
       <button class="hb" id="tClr" title="Clear the session">CLEAR</button>
       <input id="tFiles" type="file" multiple accept=".json,.wav,audio/wav" hidden>
     </div>
+    <audio id="tAudio" controls hidden aria-label="The recording" style="width:100%"></audio>
     <div class="clipbar" id="clipbar" role="group" aria-label="Selected clip" hidden>
       <b id="cbName">clip</b>
       <label>start <input id="cbStart" type="number" step="0.1" min="0"> s</label>
@@ -86,10 +88,10 @@
       <label>length <input id="cbDur" type="number" step="0.1" min="0.1"> s</label>
       <button class="hb" id="cbMute" aria-pressed="false">mute</button>
       <button class="hb" id="cbLoop" aria-pressed="false">loop</button>
-      <button class="hb" id="cbWav">WAV</button>
+      <button class="hb" id="cbMp3">MP3</button>
       <button class="hb" id="cbDel">delete</button>
     </div>
-    <p class="snote" id="seqNote">Arm lanes with R (the lane button), then press record. Lanes: CH1 / CH2 audio, MASTER bounce, CONTROL (every parameter and routing change, with the data time). Click the timeline to move the playhead; double-click or S expands it.</p>
+    <p class="snote" id="seqNote">Arm lanes with R (the lane button), then press record. MASTER is everything you hear; a player and DOWNLOAD MP3 give you the take. Lanes: CH1 / CH2 audio, MASTER bounce, CONTROL (every parameter and routing change, with the data time). Click the timeline to move the playhead; double-click or S expands it.</p>
   </div>
 </aside>
 
