@@ -3,13 +3,15 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # a newer pull-request run replaces the older one; a run that deploys is never cut off
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   test:
@@ -33,3 +35,22 @@ jobs:
         working-directory: tests
       - run: npm run panel
         working-directory: tests
+
+  # after the tests, on main only: the runner on the web host copies this checkout into the site
+  deploy:
+    needs: test
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: [self-hosted, conflictron]
+    timeout-minutes: 10
+    concurrency:
+      group: deploy
+    steps:
+      - uses: actions/checkout@v7
+      - run: sh deploy/deploy.sh
+        env:
+          DEPLOY_HOST: local
+      - name: Check that the web container serves the page
+        run: |
+          sleep 3
+          docker exec conflictron-web wget -qO- http://127.0.0.1:8080/rack/ | grep -q 'id="tMp3"'
+          docker exec conflictron-web wget -qO- http://127.0.0.1:8080/rack/data.json | head -c 40
