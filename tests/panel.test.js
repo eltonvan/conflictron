@@ -12,7 +12,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   const part = async (name, tab, fn) => {
     const page = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage(), log = [name], errs = [];
     const ok = (c, m, x) => { c ? pass++ : fail++; log.push((c ? '  ok   ' : '  FAIL ') + m + (c || x === undefined ? '' : '  -> ' + JSON.stringify(x))); };
-    page.on('pageerror', e => errs.push(e.message)); page.on('console', m => { if (['error', 'warning'].includes(m.type()) && !/setTargetAtTime|Nyquist|willReadFrequently/.test(m.text())) errs.push(m.text()); });
+    page.on('pageerror', e => errs.push(e.message)); page.on('console', m => { if (!serve.expected(m) && ['error', 'warning'].includes(m.type()) && !/setTargetAtTime|Nyquist|willReadFrequently/.test(m.text())) errs.push(m.text()); });
     try {
       await page.goto(url); await page.waitForFunction(() => /loaded/.test(document.querySelector('#status').textContent));
       if (tab === 'play') await page.click('#tabPlay');

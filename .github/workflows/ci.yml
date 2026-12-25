@@ -1,0 +1,35 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+        working-directory: tests
+      - run: npm run lint
+        working-directory: tests
+      - run: npm run unit
+        working-directory: tests
+      # data.json is not in git: the browser tests run on the pinned test day
+      - run: cp tests/fixtures/data_20261218.json rack/data.json
+      # "npm run baseline" stays a local check: its audio renders are compared bit for bit with ones made on a Mac
+      - run: npm test
+        working-directory: tests
+      - run: npm run panel
+        working-directory: tests

@@ -19,7 +19,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   const ctxB = await browser.newContext({ acceptDownloads: true, viewport: { width: 1440, height: 900 } });
   const page = await ctxB.newPage();
   const errors = [];
-  page.on('console', m => { if (['error', 'warning'].includes(m.type()) && !/setTargetAtTime|Nyquist/.test(m.text())) errors.push(m.type() + ': ' + m.text()); });
+  page.on('console', m => { if (!serve.expected(m) && ['error', 'warning'].includes(m.type()) && !/setTargetAtTime|Nyquist/.test(m.text())) errors.push(m.type() + ': ' + m.text()); });
   page.on('pageerror', e => errors.push('pageerror: ' + e.message));
   await page.goto(url, { waitUntil: 'networkidle' });
   await page.waitForFunction(() => /loaded/.test(document.querySelector('#status').textContent), null, { timeout: 15000 });
